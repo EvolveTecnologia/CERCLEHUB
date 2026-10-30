@@ -5,6 +5,22 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     
+    <!-- Defensive window.fetch compatibility fix for extensions / test runners -->
+    <script>
+      (function() {
+        try {
+          var _origFetch = window.fetch;
+          var _currentFetch = _origFetch;
+          Object.defineProperty(window, 'fetch', {
+            configurable: true,
+            enumerable: true,
+            get: function() { return _currentFetch; },
+            set: function(val) { _currentFetch = val; }
+          });
+        } catch(e) {}
+      })();
+    </script>
+    
     <!-- Primary Meta Tags -->
     <title>CERCLE HUB - Plateforme d'Apprentissage &amp; Leadership | Amanitech</title>
     <meta name="title" content="CERCLE HUB - Plateforme d'Apprentissage &amp; Leadership | Amanitech">

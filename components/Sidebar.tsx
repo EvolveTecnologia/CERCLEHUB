@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Home, Search, Layout, Download, User, LogOut, Sparkles } from 'lucide-react';
+import { Home, Search, Layout, Download, User, LogOut } from 'lucide-react';
 import { Logo } from './Logo';
 
 interface SidebarProps {
@@ -14,7 +14,6 @@ const Sidebar: React.FC<SidebarProps> = ({ activeTab, setActiveTab, onLogout }) 
   const tabs = [
     { id: 'home', label: 'Accueil', icon: Home },
     { id: 'search', label: 'Recherche', icon: Search },
-    { id: 'ai-tutor', label: 'Tuteur IA Gemini', icon: Sparkles, isAi: true },
     { id: 'trail', label: 'Parcours Académique', icon: Layout },
     { id: 'downloads', label: 'Téléchargements', icon: Download },
     { id: 'profile', label: 'Mon Compte', icon: User },

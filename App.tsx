@@ -14,7 +14,6 @@ import PdfViewerScreen from './screens/PdfViewerScreen';
 import AuthScreen from './screens/AuthScreen';
 import LandingPage from './screens/LandingPage';
 import Preloader from './components/Preloader';
-import GeminiStudyAssistant from './components/GeminiStudyAssistant';
 import { COURSES } from './constants';
 import { Course, Category, Lesson, Material } from './types';
 
@@ -236,13 +235,10 @@ const App: React.FC = () => {
                     onCategoryClick={handleCategoryClick} 
                     myListIds={myListIds}
                     onToggleMyList={handleToggleMyList}
-                    onOpenAiTutor={() => setActiveTab('ai-tutor')}
                 />
             );
         case 'search':
             return <SearchScreen onCourseClick={handleCourseClick} />;
-        case 'ai-tutor':
-            return <GeminiStudyAssistant />;
         case 'downloads':
             return <DownloadsScreen downloadedIds={downloadedIds} onRemoveDownload={handleRemoveDownload} onMaterialClick={handleMaterialClick} />;
         case 'trail':
@@ -256,7 +252,6 @@ const App: React.FC = () => {
                     onCategoryClick={handleCategoryClick} 
                     myListIds={myListIds}
                     onToggleMyList={handleToggleMyList}
-                    onOpenAiTutor={() => setActiveTab('ai-tutor')}
                 />
             );
     }

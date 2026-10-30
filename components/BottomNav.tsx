@@ -1,5 +1,5 @@
 import React from 'react';
-import { Home, Search, Layout, Download, User, Sparkles } from 'lucide-react';
+import { Home, Search, Layout, Download, User } from 'lucide-react';
 
 interface BottomNavProps {
   activeTab: string;
@@ -10,7 +10,6 @@ const BottomNav: React.FC<BottomNavProps> = ({ activeTab, setActiveTab }) => {
   const tabs = [
     { id: 'home', label: 'Accueil', icon: Home },
     { id: 'search', label: 'Recherche', icon: Search },
-    { id: 'ai-tutor', label: 'Tuteur IA', icon: Sparkles, isAi: true },
     { id: 'trail', label: 'Parcours', icon: Layout },
     { id: 'downloads', label: 'Télécharg.', icon: Download },
     { id: 'profile', label: 'Compte', icon: User },

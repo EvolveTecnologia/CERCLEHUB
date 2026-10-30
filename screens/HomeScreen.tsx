@@ -2,7 +2,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import { COURSES } from '../constants';
 import { Category } from '../types';
 import CourseCard from '../components/CourseCard';
-import { GraduationCap, Leaf, Cpu, Utensils, Briefcase, Globe, Check, Plus, Play, Sparkles, ArrowRight } from 'lucide-react';
+import { GraduationCap, Leaf, Cpu, Utensils, Briefcase, Globe, Check, Plus, Play } from 'lucide-react';
 import { Logo } from '../components/Logo';
 
 interface HomeScreenProps {
@@ -10,10 +10,9 @@ interface HomeScreenProps {
   onCategoryClick: (category: Category) => void;
   myListIds?: string[];
   onToggleMyList?: (id: string) => void;
-  onOpenAiTutor?: () => void;
 }
 
-const HomeScreen: React.FC<HomeScreenProps> = ({ onCourseClick, onCategoryClick, myListIds = [], onToggleMyList, onOpenAiTutor }) => {
+const HomeScreen: React.FC<HomeScreenProps> = ({ onCourseClick, onCategoryClick, myListIds = [], onToggleMyList }) => {
   const [currentSlide, setCurrentSlide] = useState(0);
   const touchStartX = useRef<number | null>(null);
 
@@ -232,39 +231,7 @@ const HomeScreen: React.FC<HomeScreenProps> = ({ onCourseClick, onCategoryClick,
         </div>
       </div>
 
-      {/* Tuteur IA Gemini Banner */}
-      {onOpenAiTutor && (
-        <div className={`mb-6 md:mb-8 relative z-20 ${CONTENT_PADDING}`}>
-          <div className="bg-gradient-to-r from-[#1A2B32] via-[#0A7A94]/25 to-[#122C34] border border-[#0A7A94]/40 rounded-2xl md:rounded-3xl p-4 sm:p-5 md:p-6 shadow-xl flex flex-col md:flex-row items-start md:items-center justify-between gap-3.5 md:gap-4">
-            <div className="flex items-center gap-3 md:gap-4">
-              <div className="w-10 h-10 md:w-12 md:h-12 rounded-xl md:rounded-2xl bg-gradient-to-br from-[#0A7A94] to-[#F26522] flex items-center justify-center text-white shadow-lg shrink-0">
-                <Sparkles size={20} className="animate-pulse" />
-              </div>
-              <div className="space-y-0.5 md:space-y-1">
-                <div className="flex items-center gap-2">
-                  <h3 className="text-xs sm:text-sm md:text-base font-black uppercase tracking-tight text-white">
-                    Tuteur IA Gemini Cercle Hub
-                  </h3>
-                  <span className="text-[9px] sm:text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-400 border border-emerald-500/30">
-                    Actif 24/7
-                  </span>
-                </div>
-                <p className="text-[11px] sm:text-xs text-gray-300 max-w-2xl leading-relaxed">
-                  Une question sur un module, une formule ou un examen ? Votre tuteur intelligent répond en temps réel sur tous vos cours.
-                </p>
-              </div>
-            </div>
 
-            <button
-              onClick={onOpenAiTutor}
-              className="w-full sm:w-auto px-5 py-2.5 md:py-3 bg-gradient-to-r from-[#F26522] to-[#EE591D] hover:from-[#EE591D] hover:to-[#F26522] text-white rounded-xl font-bold text-xs uppercase tracking-wider transition-all shadow-md flex items-center justify-center gap-2 cursor-pointer shrink-0 hover:scale-[1.02] active:scale-95"
-            >
-              <span>Consulter le Tuteur IA</span>
-              <ArrowRight size={14} />
-            </button>
-          </div>
-        </div>
-      )}
 
       {/* Content Rows */}
       <div className="space-y-4">

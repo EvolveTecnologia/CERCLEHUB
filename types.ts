@@ -63,10 +63,20 @@ export interface UserProfile {
   level: number;
   badges: string[];
   plan: string;
+  phone?: string;
+  title?: string;
+  bio?: string;
+  city?: string;
+  address?: string;
+  skills?: string[];
 }
 
 export interface Certificate {
   id: string;
   title: string;
   date: string;
+  code?: string;
+  category?: string;
+  hours?: number;
+  grade?: string;
 }
