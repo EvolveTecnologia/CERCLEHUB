@@ -1,6 +1,5 @@
 
 import React, { useState, useEffect } from 'react';
-import { Smartphone } from 'lucide-react';
 import Layout from './components/Layout';
 import HomeScreen from './screens/HomeScreen';
 import SearchScreen from './screens/SearchScreen';
@@ -20,11 +19,48 @@ import { Course, Category, Lesson, Material } from './types';
 
 type AppState = 'loading' | 'landing' | 'transition_to_auth' | 'auth' | 'app';
 
+const AUTH_SESSION_KEY = 'cerclehub_auth_session';
+const ACTIVE_TAB_KEY = 'cerclehub_active_tab';
+const SELECTED_COURSE_KEY = 'cerclehub_selected_course';
+const SELECTED_CATEGORY_KEY = 'cerclehub_selected_category';
+
+const isSessionAuthenticated = (): boolean => {
+  try {
+    const raw = localStorage.getItem(AUTH_SESSION_KEY);
+    if (!raw) return false;
+    const parsed = JSON.parse(raw);
+    return parsed?.isLoggedIn === true;
+  } catch {
+    return false;
+  }
+};
+
 const App: React.FC = () => {
-  const [appState, setAppState] = useState<AppState>('loading');
-  const [activeTab, setActiveTab] = useState('home');
-  const [selectedCourseId, setSelectedCourseId] = useState<string | null>(null);
-  const [selectedCategory, setSelectedCategory] = useState<Category | null>(null);
+  const [appState, setAppState] = useState<AppState>(() =>
+    isSessionAuthenticated() ? 'app' : 'loading'
+  );
+  const [activeTab, setActiveTab] = useState<string>(() => {
+    try {
+      return localStorage.getItem(ACTIVE_TAB_KEY) || 'home';
+    } catch {
+      return 'home';
+    }
+  });
+  const [selectedCourseId, setSelectedCourseId] = useState<string | null>(() => {
+    try {
+      return localStorage.getItem(SELECTED_COURSE_KEY) || null;
+    } catch {
+      return null;
+    }
+  });
+  const [selectedCategory, setSelectedCategory] = useState<Category | null>(() => {
+    try {
+      const saved = localStorage.getItem(SELECTED_CATEGORY_KEY);
+      return saved ? (saved as Category) : null;
+    } catch {
+      return null;
+    }
+  });
   const [selectedLesson, setSelectedLesson] = useState<Lesson | null>(null);
   const [selectedMaterial, setSelectedMaterial] = useState<Material | null>(null);
   
@@ -59,11 +95,47 @@ const App: React.FC = () => {
     localStorage.setItem('cerclehub_mylist', JSON.stringify(myListIds));
   }, [myListIds]);
 
-  // Initial Load Flow
   useEffect(() => {
+    try {
+      localStorage.setItem(ACTIVE_TAB_KEY, activeTab);
+    } catch {
+      // Ignored
+    }
+  }, [activeTab]);
+
+  useEffect(() => {
+    try {
+      if (selectedCourseId) {
+        localStorage.setItem(SELECTED_COURSE_KEY, selectedCourseId);
+      } else {
+        localStorage.removeItem(SELECTED_COURSE_KEY);
+      }
+    } catch {
+      // Ignored
+    }
+  }, [selectedCourseId]);
+
+  useEffect(() => {
+    try {
+      if (selectedCategory) {
+        localStorage.setItem(SELECTED_CATEGORY_KEY, selectedCategory);
+      } else {
+        localStorage.removeItem(SELECTED_CATEGORY_KEY);
+      }
+    } catch {
+      // Ignored
+    }
+  }, [selectedCategory]);
+
+  // Initial Load Flow (only when not already authenticated)
+  useEffect(() => {
+    if (isSessionAuthenticated()) {
+      setAppState('app');
+      return;
+    }
     const timer = setTimeout(() => {
-      setAppState('landing');
-    }, 3500); 
+      setAppState((prev) => (prev === 'loading' ? 'landing' : prev));
+    }, 3500);
     return () => clearTimeout(timer);
   }, []);
 
@@ -125,7 +197,15 @@ const App: React.FC = () => {
   };
 
   const handleLogout = () => {
-    setAppState('auth'); // Redireciona para a tela de Login
+    try {
+      localStorage.removeItem(AUTH_SESSION_KEY);
+      localStorage.removeItem(ACTIVE_TAB_KEY);
+      localStorage.removeItem(SELECTED_COURSE_KEY);
+      localStorage.removeItem(SELECTED_CATEGORY_KEY);
+    } catch {
+      // Ignored
+    }
+    setAppState('auth'); // Redireciona para a tela de Login apenas após confirmação
     setActiveTab('home');
     setSelectedCourseId(null);
     setSelectedCategory(null);
@@ -135,6 +215,10 @@ const App: React.FC = () => {
 
   // Transition from Landing to Auth
   const handleEnterAuth = () => {
+    if (isSessionAuthenticated()) {
+      setAppState('app');
+      return;
+    }
     setAppState('transition_to_auth');
     setTimeout(() => {
         setAppState('auth');
@@ -142,6 +226,14 @@ const App: React.FC = () => {
   };
 
   const handleLogin = () => {
+    try {
+      localStorage.setItem(
+        AUTH_SESSION_KEY,
+        JSON.stringify({ isLoggedIn: true, loggedInAt: new Date().toISOString() })
+      );
+    } catch {
+      // Ignored
+    }
     setAppState('app');
     setActiveTab('home');
   };
