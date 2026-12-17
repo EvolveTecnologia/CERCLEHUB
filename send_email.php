@@ -1,6 +1,6 @@
 <?php
 /**
- * Script de envio de e-mail para Educaflix
+ * Script de envio de e-mail para Cercle Hub
  * Utiliza PHPMailer para envio via SMTP (Titan)
  */
 
@@ -52,17 +52,17 @@ $mail = new PHPMailer(true);
 try {
     // Configurações do Servidor SMTP (Titan)
     $mail->isSMTP();
-    $mail->Host       = 'mail.educaflix.app.br'; // Ou smtp.titan.email
+    $mail->Host       = 'mail.cerclehub.cd'; // Ou smtp.titan.email
     $mail->SMTPAuth   = true;
-    $mail->Username   = 'contato@educaflix.app.br';
-    $mail->Password   = 'S@nb4f6e';
+    $mail->Username   = 'contact@cerclehub.cd';
+    $mail->Password   = '';
     $mail->SMTPSecure = PHPMailer::ENCRYPTION_STARTTLS; // Porta 587
     $mail->Port       = 587;
     $mail->CharSet    = 'UTF-8';
 
     // Destinatários
-    $mail->setFrom('contato@educaflix.app.br', 'Site Educaflix');
-    $mail->addAddress('contato@educaflix.app.br'); // Onde você receberá o e-mail
+    $mail->setFrom('contact@cerclehub.cd', 'Cercle Hub');
+    $mail->addAddress('contact@cerclehub.cd'); // Destinatário principal
     $mail->addReplyTo($email, $nome);
 
     // Conteúdo do E-mail

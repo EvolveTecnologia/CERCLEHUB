@@ -1,6 +1,7 @@
 import React from 'react';
 import { Logo } from './Logo';
 import { MapPin, Phone, Mail } from 'lucide-react';
+import { useLanguage } from '../contexts/LanguageContext';
 
 type LandingView = 'home' | 'categories' | 'technology' | 'impact' | 'about' | 'partners' | 'contact' | 'help' | 'terms' | 'privacy';
 
@@ -9,6 +10,7 @@ interface LandingFooterProps {
 }
 
 const LandingFooter: React.FC<LandingFooterProps> = ({ onViewChange }) => {
+  const { t } = useLanguage();
   const handleNav = (view: LandingView) => {
     window.scrollTo(0, 0);
     onViewChange(view);
@@ -23,7 +25,10 @@ const LandingFooter: React.FC<LandingFooterProps> = ({ onViewChange }) => {
             <Logo inverted={true} className="h-10" />
           </div>
           <p className="text-gray-300 text-sm leading-relaxed max-w-sm pt-2">
-            La plateforme éducative premium de streaming conçue pour former et autonomiser les leaders, professionnels et acteurs du changement en RDC et à travers le continent africain.
+            {t(
+              'La plateforme éducative premium de streaming conçue pour former et autonomiser les leaders, professionnels et acteurs du changement en RDC et à travers le continent africain.',
+              'The premium educational streaming platform built to train and empower leaders, professionals, and changemakers in the DRC and across Africa.'
+            )}
           </p>
           <div className="pt-2 space-y-2 text-gray-300">
             <div className="flex items-start gap-2.5">
@@ -43,34 +48,34 @@ const LandingFooter: React.FC<LandingFooterProps> = ({ onViewChange }) => {
 
         {/* Menu Plateforme */}
         <div className="space-y-4">
-          <h4 className="font-bold text-white uppercase tracking-widest text-xs border-b border-[#0A7A94]/30 pb-2">Plateforme</h4>
-          <button onClick={() => handleNav('categories')} className="block text-gray-300 hover:text-[#0E98A8] cursor-pointer transition-colors text-left">Catégories & Écosystème</button>
-          <button onClick={() => handleNav('technology')} className="block text-gray-300 hover:text-[#0E98A8] cursor-pointer transition-colors text-left">Technologie Adaptative</button>
-          <button onClick={() => handleNav('impact')} className="block text-gray-300 hover:text-[#0E98A8] cursor-pointer transition-colors text-left">Impact Social & RDC</button>
+          <h4 className="font-bold text-white uppercase tracking-widest text-xs border-b border-[#0A7A94]/30 pb-2">{t('Plateforme', 'Platform')}</h4>
+          <button onClick={() => handleNav('categories')} className="block text-gray-300 hover:text-[#0E98A8] cursor-pointer transition-colors text-left">{t('Catégories & Écosystème', 'Categories & Ecosystem')}</button>
+          <button onClick={() => handleNav('technology')} className="block text-gray-300 hover:text-[#0E98A8] cursor-pointer transition-colors text-left">{t('Technologie Adaptative', 'Adaptive Technology')}</button>
+          <button onClick={() => handleNav('impact')} className="block text-gray-300 hover:text-[#0E98A8] cursor-pointer transition-colors text-left">{t('Impact Social & RDC', 'Social Impact & DRC')}</button>
         </div>
 
         {/* Menu Support */}
         <div className="space-y-4">
-          <h4 className="font-bold text-white uppercase tracking-widest text-xs border-b border-[#0A7A94]/30 pb-2">Support</h4>
-          <button onClick={() => handleNav('help')} className="block text-gray-300 hover:text-[#0E98A8] cursor-pointer transition-colors text-left">Centre d'Assistance</button>
-          <button onClick={() => handleNav('terms')} className="block text-gray-300 hover:text-[#0E98A8] cursor-pointer transition-colors text-left">Conditions d'Utilisation</button>
-          <button onClick={() => handleNav('privacy')} className="block text-gray-300 hover:text-[#0E98A8] cursor-pointer transition-colors text-left">Politique de Confidentialité</button>
+          <h4 className="font-bold text-white uppercase tracking-widest text-xs border-b border-[#0A7A94]/30 pb-2">{t('Support', 'Support')}</h4>
+          <button onClick={() => handleNav('help')} className="block text-gray-300 hover:text-[#0E98A8] cursor-pointer transition-colors text-left">{t("Centre d'Assistance", 'Help Center')}</button>
+          <button onClick={() => handleNav('terms')} className="block text-gray-300 hover:text-[#0E98A8] cursor-pointer transition-colors text-left">{t("Conditions d'Utilisation", 'Terms of Use')}</button>
+          <button onClick={() => handleNav('privacy')} className="block text-gray-300 hover:text-[#0E98A8] cursor-pointer transition-colors text-left">{t('Politique de Confidentialité', 'Privacy Policy')}</button>
         </div>
 
         {/* Menu À Propos */}
         <div className="space-y-4">
-          <h4 className="font-bold text-white uppercase tracking-widest text-xs border-b border-[#0A7A94]/30 pb-2">À Propos</h4>
-          <button onClick={() => handleNav('about')} className="block text-gray-300 hover:text-[#0E98A8] cursor-pointer transition-colors text-left">Qui Sommes-Nous</button>
-          <button onClick={() => handleNav('partners')} className="block text-gray-300 hover:text-[#0E98A8] cursor-pointer transition-colors text-left">Partenaires & Alliances</button>
-          <button onClick={() => handleNav('contact')} className="block text-gray-300 hover:text-[#0E98A8] cursor-pointer transition-colors text-left">Contactez-Nous</button>
+          <h4 className="font-bold text-white uppercase tracking-widest text-xs border-b border-[#0A7A94]/30 pb-2">{t('À Propos', 'About')}</h4>
+          <button onClick={() => handleNav('about')} className="block text-gray-300 hover:text-[#0E98A8] cursor-pointer transition-colors text-left">{t('Qui Sommes-Nous', 'Who We Are')}</button>
+          <button onClick={() => handleNav('partners')} className="block text-gray-300 hover:text-[#0E98A8] cursor-pointer transition-colors text-left">{t('Partenaires & Alliances', 'Partners & Alliances')}</button>
+          <button onClick={() => handleNav('contact')} className="block text-gray-300 hover:text-[#0E98A8] cursor-pointer transition-colors text-left">{t('Contactez-Nous', 'Contact Us')}</button>
         </div>
       </div>
 
-      {/* Bottom Bar without cookies button */}
+      {/* Bottom Bar */}
       <div className="max-w-7xl mx-auto border-t border-white/10 pt-8 flex flex-col md:flex-row justify-between items-center gap-4 text-gray-400">
-        <p>Copyright © 2026 Amanitech. Tous droits réservés.</p>
+        <p>{t('Copyright © 2026 Amanitech. Tous droits réservés.', 'Copyright © 2026 Amanitech. All rights reserved.')}</p>
         <p className="text-gray-400 text-[11px]">
-          Propulsé par <span className="text-white font-semibold">Amanitech</span> pour le développement de la RDC.
+          {t('Propulsé par', 'Powered by')} <span className="text-white font-semibold">Amanitech</span> {t('pour le développement de la RDC.', 'for the development of the DRC.')}
         </p>
       </div>
     </footer>

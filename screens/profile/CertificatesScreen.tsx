@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
-import { Award, ExternalLink, Download, Share2, Search, CheckCircle2, ShieldCheck, Clock, BookOpen, Check } from 'lucide-react';
+import { Award, ExternalLink, Download, Share2, Search, CheckCircle2, ShieldCheck, Clock } from 'lucide-react';
 import { Certificate } from '../../types';
+import { useLanguage } from '../../contexts/LanguageContext';
 
 interface CertificatesScreenProps {
   userName: string;
@@ -8,6 +9,7 @@ interface CertificatesScreenProps {
 }
 
 export const CertificatesScreen: React.FC<CertificatesScreenProps> = ({ userName, onViewCertificate }) => {
+  const { t } = useLanguage();
   const [activeTab, setActiveTab] = useState<'completed' | 'in_progress'>('completed');
   const [searchTerm, setSearchTerm] = useState('');
   const [toastMessage, setToastMessage] = useState<string | null>(null);
@@ -20,60 +22,60 @@ export const CertificatesScreen: React.FC<CertificatesScreenProps> = ({ userName
   const completedCertificates: Certificate[] = [
     {
       id: '1',
-      title: 'Certificat en Management de Projet Agile & Scrum',
+      title: t('Certificat en Management de Projet Agile & Scrum', 'Certificate in Agile Project Management & Scrum'),
       date: '14/01/2026',
       code: 'CH-2026-AG-8941',
-      category: 'Gestion & Entrepreneuriat',
+      category: t('Gestion & Entrepreneuriat', 'Management & Entrepreneurship'),
       hours: 45,
-      grade: 'Mention Très Bien'
+      grade: t('Mention Très Bien', 'With High Honors')
     },
     {
       id: '2',
-      title: 'Fondements de la Transformation Numérique & Cloud',
+      title: t('Fondements de la Transformation Numérique & Cloud', 'Foundations of Digital Transformation & Cloud'),
       date: '20/12/2025',
       code: 'CH-2025-TN-5520',
-      category: 'Technologie & Innovation Digitale',
+      category: t('Technologie & Innovation Digitale', 'Technology & Digital Innovation'),
       hours: 60,
-      grade: 'Mention Excellent'
+      grade: t('Mention Excellent', 'With Distinction')
     },
     {
       id: '3',
-      title: 'Leadership Stratégique des Organisations en RDC',
+      title: t('Leadership Stratégique des Organisations en RDC', 'Strategic Organizational Leadership in DRC'),
       date: '15/11/2025',
       code: 'CH-2025-LS-3108',
-      category: 'Leadership & Compétences',
+      category: t('Leadership & Compétences', 'Leadership & Skills'),
       hours: 35,
-      grade: 'Mention Très Bien'
+      grade: t('Mention Très Bien', 'With High Honors')
     },
     {
       id: '4',
-      title: 'Anglais Professionnel des Affaires & Communication',
+      title: t('Anglais Professionnel des Affaires & Communication', 'Professional Business English & Communication'),
       date: '02/10/2025',
       code: 'CH-2025-EN-1204',
-      category: 'Langues & Cultures',
+      category: t('Langues & Cultures', 'Languages & Cultures'),
       hours: 40,
-      grade: 'Mention Bien'
+      grade: t('Mention Bien', 'With Honors')
     }
   ];
 
   const inProgressCertificates = [
     {
       id: 'ip-1',
-      title: 'Industrie 4.0, Automatisation & Outils IA',
-      category: 'Technologie & Innovation Digitale',
+      title: t('Industrie 4.0, Automatisation & Outils IA', 'Industry 4.0, Automation & AI Tools'),
+      category: t('Technologie & Innovation Digitale', 'Technology & Digital Innovation'),
       progress: 75,
       completedHours: 30,
       totalHours: 40,
-      nextModule: 'Module 4: Intelligence Artificielle appliquée à la logistique'
+      nextModule: t('Module 4: Intelligence Artificielle appliquée à la logistique', 'Module 4: Applied AI in Logistics')
     },
     {
       id: 'ip-2',
-      title: 'Développement Durable & RSE des Entreprises Congolaises',
-      category: 'Environnement & Durabilité',
+      title: t('Développement Durable & RSE des Entreprises Congolaises', 'Sustainable Development & CSR in Congolese Companies'),
+      category: t('Environnement & Durabilité', 'Environment & Sustainability'),
       progress: 40,
       completedHours: 12,
       totalHours: 30,
-      nextModule: 'Module 2: Normes environnementales et transition énergétique'
+      nextModule: t('Module 2: Normes environnementales et transition énergétique', 'Module 2: Environmental Standards & Energy Transition')
     }
   ];
 
@@ -88,11 +90,11 @@ export const CertificatesScreen: React.FC<CertificatesScreenProps> = ({ userName
     if (navigator.clipboard) {
       navigator.clipboard.writeText(url);
     }
-    showToast(`Lien de vérification copié : ${cert.code}`);
+    showToast(t(`Lien de vérification copié : ${cert.code}`, `Verification link copied: ${cert.code}`));
   };
 
   const handleDownload = (cert: Certificate) => {
-    showToast(`Génération du PDF officiel pour "${cert.title}"...`);
+    showToast(t(`Génération du PDF officiel pour "${cert.title}"...`, `Generating official PDF for "${cert.title}"...`));
   };
 
   return (
@@ -110,13 +112,16 @@ export const CertificatesScreen: React.FC<CertificatesScreenProps> = ({ userName
       <div className="bg-gradient-to-r from-[#1A2B32] via-[#0A7A94]/20 to-[#1A2B32] border border-[#0A7A94]/30 rounded-3xl p-6 sm:p-8 flex flex-col md:flex-row items-start md:items-center justify-between gap-6 shadow-xl">
         <div className="space-y-1.5 max-w-2xl">
           <span className="text-[10px] font-bold uppercase tracking-widest text-[#0E98A8]">
-            Espace Certifications Officielles
+            {t('Espace Certifications Officielles', 'Official Certifications Hub')}
           </span>
           <h1 className="text-xl sm:text-2xl font-black text-white uppercase tracking-tight">
-            Mes Diplômes & Attestations Numériques
+            {t('Mes Diplômes & Attestations Numériques', 'My Diplomas & Digital Credentials')}
           </h1>
           <p className="text-xs text-gray-300 leading-relaxed">
-            Consultez, partagez et téléchargez vos diplômes certifiés par Cercle Hub et Amanitech SARL Kinshasa. Chaque titre dispose d'une clé de sécurité infalsifiable reconnue par les recruteurs.
+            {t(
+              'Consultez, partagez et téléchargez vos diplômes certifiés par Cercle Hub et Amanitech SARL Kinshasa. Chaque titre dispose d\'une clé de sécurité infalsifiable reconnue par les recruteurs.',
+              'View, share, and download your diplomas certified by Cercle Hub and Amanitech SARL Kinshasa. Each credential features a tamper-proof verification key trusted by employers.'
+            )}
           </p>
         </div>
 
@@ -126,7 +131,9 @@ export const CertificatesScreen: React.FC<CertificatesScreenProps> = ({ userName
           </div>
           <div>
             <span className="block text-2xl font-black text-white">{completedCertificates.length}</span>
-            <span className="block text-[10px] text-[#0E98A8] font-bold uppercase tracking-wider">Certificats Obtenus</span>
+            <span className="block text-[10px] text-[#0E98A8] font-bold uppercase tracking-wider">
+              {t('Certificats Obtenus', 'Earned Certificates')}
+            </span>
           </div>
         </div>
       </div>
@@ -143,7 +150,7 @@ export const CertificatesScreen: React.FC<CertificatesScreenProps> = ({ userName
             }`}
           >
             <Award size={15} />
-            Obtenus ({completedCertificates.length})
+            {t('Obtenus', 'Completed')} ({completedCertificates.length})
           </button>
           <button
             onClick={() => setActiveTab('in_progress')}
@@ -154,7 +161,7 @@ export const CertificatesScreen: React.FC<CertificatesScreenProps> = ({ userName
             }`}
           >
             <Clock size={15} />
-            En cours ({inProgressCertificates.length})
+            {t('En cours', 'In Progress')} ({inProgressCertificates.length})
           </button>
         </div>
 
@@ -165,7 +172,7 @@ export const CertificatesScreen: React.FC<CertificatesScreenProps> = ({ userName
               type="text"
               value={searchTerm}
               onChange={e => setSearchTerm(e.target.value)}
-              placeholder="Rechercher un diplôme..."
+              placeholder={t('Rechercher un diplôme...', 'Search a diploma...')}
               className="w-full bg-[#1A2B32] border border-white/10 rounded-xl pl-9 pr-3 py-2 text-xs text-white outline-none focus:border-[#0A7A94] transition-colors"
             />
           </div>
@@ -177,7 +184,7 @@ export const CertificatesScreen: React.FC<CertificatesScreenProps> = ({ userName
         <div className="space-y-4 animate-in fade-in duration-200">
           {filteredCerts.length === 0 ? (
             <div className="p-8 text-center bg-[#1A2B32] border border-white/10 rounded-2xl text-gray-400 text-xs">
-              Aucun certificat ne correspond à votre recherche "{searchTerm}".
+              {t(`Aucun certificat ne correspond à votre recherche "${searchTerm}".`, `No certificates match "${searchTerm}".`)}
             </div>
           ) : (
             filteredCerts.map(cert => (
@@ -207,11 +214,11 @@ export const CertificatesScreen: React.FC<CertificatesScreenProps> = ({ userName
                     </h3>
 
                     <div className="flex flex-wrap items-center gap-3 text-[11px] text-gray-400 pt-1">
-                      <span>Délivré le : <strong>{cert.date}</strong></span>
+                      <span>{t('Délivré le :', 'Issued on:')} <strong>{cert.date}</strong></span>
                       <span>•</span>
-                      <span>Volume : <strong>{cert.hours} heures</strong></span>
+                      <span>{t('Volume :', 'Hours:')} <strong>{cert.hours} {t('heures', 'hours')}</strong></span>
                       <span>•</span>
-                      <span className="font-mono text-gray-300">Réf : {cert.code}</span>
+                      <span className="font-mono text-gray-300">{t('Réf :', 'Ref:')} {cert.code}</span>
                     </div>
                   </div>
                 </div>
@@ -223,13 +230,13 @@ export const CertificatesScreen: React.FC<CertificatesScreenProps> = ({ userName
                     className="flex-1 lg:flex-none px-4 py-2.5 bg-gradient-to-r from-[#F26522] to-[#EE591D] hover:from-[#EE591D] hover:to-[#F26522] text-white rounded-xl text-xs font-bold uppercase tracking-wider flex items-center justify-center gap-2 transition-all cursor-pointer shadow-md hover:scale-[1.02] active:scale-95"
                   >
                     <ExternalLink size={14} />
-                    Voir Diplôme
+                    {t('Voir Diplôme', 'View Diploma')}
                   </button>
 
                   <button
                     onClick={() => handleDownload(cert)}
                     className="px-3.5 py-2.5 bg-white/5 hover:bg-white/10 text-white rounded-xl text-xs font-semibold flex items-center gap-1.5 transition-colors cursor-pointer"
-                    title="Télécharger le fichier PDF"
+                    title={t('Télécharger le fichier PDF', 'Download PDF file')}
                   >
                     <Download size={14} />
                     <span className="hidden sm:inline">PDF</span>
@@ -238,10 +245,10 @@ export const CertificatesScreen: React.FC<CertificatesScreenProps> = ({ userName
                   <button
                     onClick={() => handleShare(cert)}
                     className="px-3.5 py-2.5 bg-white/5 hover:bg-white/10 text-[#0E98A8] rounded-xl text-xs font-semibold flex items-center gap-1.5 transition-colors cursor-pointer"
-                    title="Copier le lien de partage certifié"
+                    title={t('Copier le lien de partage certifié', 'Copy verified share link')}
                   >
                     <Share2 size={14} />
-                    <span className="hidden sm:inline">Partager</span>
+                    <span className="hidden sm:inline">{t('Partager', 'Share')}</span>
                   </button>
                 </div>
               </div>
@@ -252,9 +259,14 @@ export const CertificatesScreen: React.FC<CertificatesScreenProps> = ({ userName
           <div className="p-4 rounded-2xl bg-[#0A7A94]/15 border border-[#0A7A94]/30 flex items-center gap-3 text-xs text-gray-300">
             <ShieldCheck size={22} className="text-[#0E98A8] shrink-0" />
             <div>
-              <p className="font-bold text-white text-xs">Vérification Publique & Archivage Électronique</p>
+              <p className="font-bold text-white text-xs">
+                {t('Vérification Publique & Archivage Électronique', 'Public Verification & Digital Archiving')}
+              </p>
               <p className="text-[11px] text-gray-400 mt-0.5">
-                Chaque titre délivré à {userName} est infalsifiable et consultable par les employeurs 24h/24 via le portail officiel de vérification des compétences Cercle Hub RDC.
+                {t(
+                  `Chaque titre délivré à ${userName} est infalsifiable et consultable par les employeurs 24h/24 via le portail officiel de vérification des compétences Cercle Hub RDC.`,
+                  `Every credential issued to ${userName} is tamper-proof and verifiable 24/7 by employers via the official Cercle Hub DRC skills verification portal.`
+                )}
               </p>
             </div>
           </div>
@@ -274,7 +286,9 @@ export const CertificatesScreen: React.FC<CertificatesScreenProps> = ({ userName
                   <span className="text-[10px] font-bold text-[#0E98A8] uppercase tracking-wider">{item.category}</span>
                   <h3 className="text-sm sm:text-base font-bold text-white mt-0.5">{item.title}</h3>
                 </div>
-                <span className="text-xs font-black text-[#F26522]">{item.progress}% complété</span>
+                <span className="text-xs font-black text-[#F26522]">
+                  {item.progress}% {t('complété', 'completed')}
+                </span>
               </div>
 
               {/* Progress bar */}
@@ -287,7 +301,9 @@ export const CertificatesScreen: React.FC<CertificatesScreenProps> = ({ userName
 
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs text-gray-400 pt-1">
                 <span>{item.nextModule}</span>
-                <span className="text-gray-300 font-medium">{item.completedHours}h sur {item.totalHours}h validées</span>
+                <span className="text-gray-300 font-medium">
+                  {t(`${item.completedHours}h sur ${item.totalHours}h validées`, `${item.completedHours}h of ${item.totalHours}h completed`)}
+                </span>
               </div>
             </div>
           ))}

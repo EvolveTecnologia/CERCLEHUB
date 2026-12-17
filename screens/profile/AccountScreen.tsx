@@ -3,8 +3,9 @@ import { UserProfile } from '../../types';
 import { 
   Save, Camera, CreditCard, MapPin, Phone, Mail, User, 
   Clock, CheckCircle, Shield, KeyRound, Lock, Eye, EyeOff, 
-  Briefcase, Plus, X, Download, FileText, Check, AlertCircle, RefreshCw, Upload
+  Briefcase, Plus, X, Download, AlertCircle, RefreshCw, Upload
 } from 'lucide-react';
+import { useLanguage } from '../../contexts/LanguageContext';
 
 interface AccountScreenProps {
   user: UserProfile;
@@ -12,6 +13,7 @@ interface AccountScreenProps {
 }
 
 export const AccountScreen: React.FC<AccountScreenProps> = ({ user, onUpdate }) => {
+  const { t, tr } = useLanguage();
   const [activeTab, setActiveTab] = useState<'profile' | 'security' | 'billing'>('profile');
   const fileInputRef = useRef<HTMLInputElement>(null);
 
@@ -57,7 +59,10 @@ export const AccountScreen: React.FC<AccountScreenProps> = ({ user, onUpdate }) 
     if (!file) return;
 
     if (file.size > 5 * 1024 * 1024) {
-      showToast('Attention : L\'image dépasse la taille maximale recommandée de 5 Mo.');
+      showToast(t(
+        'Attention : L\'image dépasse la taille maximale recommandée de 5 Mo.',
+        'Warning: Image exceeds the recommended maximum size of 5 MB.'
+      ));
       return;
     }
 
@@ -73,7 +78,7 @@ export const AccountScreen: React.FC<AccountScreenProps> = ({ user, onUpdate }) 
         } catch {
           // LocalStorage fallback handled
         }
-        showToast('Photo de profil mise à jour avec succès !');
+        showToast(t('Photo de profil mise à jour avec succès !', 'Profile photo updated successfully!'));
       }
     };
     reader.readAsDataURL(file);
@@ -92,7 +97,7 @@ export const AccountScreen: React.FC<AccountScreenProps> = ({ user, onUpdate }) 
     } catch {
       // Ignored
     }
-    showToast('Photo de profil réinitialisée.');
+    showToast(t('Photo de profil réinitialisée.', 'Profile photo reset.'));
   };
 
   // Profile Save
@@ -108,7 +113,7 @@ export const AccountScreen: React.FC<AccountScreenProps> = ({ user, onUpdate }) 
         // Ignored
       }
       setIsSaving(false);
-      showToast('Informations du profil enregistrées avec succès !');
+      showToast(t('Informations du profil enregistrées avec succès !', 'Profile details saved successfully!'));
     }, 600);
   };
 
@@ -138,34 +143,66 @@ export const AccountScreen: React.FC<AccountScreenProps> = ({ user, onUpdate }) 
   const handlePasswordUpdate = (e: React.FormEvent) => {
     e.preventDefault();
     if (!currentPassword) {
-      setPasswordFeedback({ type: 'error', text: 'Veuillez renseigner votre mot de passe actuel.' });
+      setPasswordFeedback({ type: 'error', text: t('Veuillez renseigner votre mot de passe actuel.', 'Please enter your current password.') });
       return;
     }
     if (newPassword.length < 6) {
-      setPasswordFeedback({ type: 'error', text: 'Le nouveau mot de passe doit comporter au moins 6 caractères.' });
+      setPasswordFeedback({ type: 'error', text: t('Le nouveau mot de passe doit comporter au moins 6 caractères.', 'The new password must be at least 6 characters long.') });
       return;
     }
     if (newPassword !== confirmPassword) {
-      setPasswordFeedback({ type: 'error', text: 'Les deux mots de passe ne correspondent pas.' });
+      setPasswordFeedback({ type: 'error', text: t('Les deux mots de passe ne correspondent pas.', 'The two passwords do not match.') });
       return;
     }
 
-    setPasswordFeedback({ type: 'success', text: 'Votre mot de passe a été modifié avec succès.' });
+    setPasswordFeedback({ type: 'success', text: t('Votre mot de passe a été modifié avec succès.', 'Your password has been updated successfully.') });
     setCurrentPassword('');
     setNewPassword('');
     setConfirmPassword('');
-    showToast('Sécurité du compte mise à jour !');
+    showToast(t('Sécurité du compte mise à jour !', 'Account security updated!'));
   };
 
   const paymentHistory = [
-    { id: 1, date: '01/02/2026', plan: 'Abonnement Professionnel', amount: '29,00 $ USD', status: 'Payé', method: 'Carte Bancaire •••• 4421', ref: 'REC-2026-02-098' },
-    { id: 2, date: '01/01/2026', plan: 'Renouvellement Mensuel', amount: '29,00 $ USD', status: 'Payé', method: 'M-Pesa Mobile Money (RDC)', ref: 'REC-2026-01-042' },
-    { id: 3, date: '01/12/2025', plan: 'Renouvellement Mensuel', amount: '29,00 $ USD', status: 'Payé', method: 'Orange Money (RDC)', ref: 'REC-2025-12-881' },
-    { id: 4, date: '01/11/2025', plan: 'Adhésion Initiale Cercle Hub', amount: '29,00 $ USD', status: 'Payé', method: 'Airtel Money', ref: 'REC-2025-11-014' },
+    {
+      id: 1,
+      date: '01/02/2026',
+      plan: t('Abonnement Professionnel', 'Professional Subscription'),
+      amount: '$29.00 USD',
+      status: t('Payé', 'Paid'),
+      method: t('Carte Bancaire •••• 4421', 'Credit Card •••• 4421'),
+      ref: 'REC-2026-02-098'
+    },
+    {
+      id: 2,
+      date: '01/01/2026',
+      plan: t('Renouvellement Mensuel', 'Monthly Renewal'),
+      amount: '$29.00 USD',
+      status: t('Payé', 'Paid'),
+      method: 'M-Pesa Mobile Money (RDC)',
+      ref: 'REC-2026-01-042'
+    },
+    {
+      id: 3,
+      date: '01/12/2025',
+      plan: t('Renouvellement Mensuel', 'Monthly Renewal'),
+      amount: '$29.00 USD',
+      status: t('Payé', 'Paid'),
+      method: 'Orange Money (RDC)',
+      ref: 'REC-2025-12-881'
+    },
+    {
+      id: 4,
+      date: '01/11/2025',
+      plan: t('Adhésion Initiale Cercle Hub', 'Cercle Hub Initial Membership'),
+      amount: '$29.00 USD',
+      status: t('Payé', 'Paid'),
+      method: 'Airtel Money',
+      ref: 'REC-2025-11-014'
+    },
   ];
 
   const handleDownloadInvoice = (invoiceRef: string) => {
-    showToast(`Téléchargement de la facture ${invoiceRef} en cours...`);
+    showToast(t(`Téléchargement de la facture ${invoiceRef} en cours...`, `Downloading invoice ${invoiceRef}...`));
   };
 
   return (
@@ -205,7 +242,7 @@ export const AccountScreen: React.FC<AccountScreenProps> = ({ user, onUpdate }) 
             type="button"
             onClick={handleTriggerUpload}
             className="absolute bottom-0 right-0 bg-[#F26522] hover:bg-[#EE591D] p-2.5 rounded-full text-white shadow-lg transition-transform hover:scale-110 active:scale-95 cursor-pointer border-2 border-[#122C34]"
-            title="Changer la photo de profil"
+            title={t('Changer la photo de profil', 'Change profile photo')}
           >
             <Camera size={15} />
           </button>
@@ -218,7 +255,7 @@ export const AccountScreen: React.FC<AccountScreenProps> = ({ user, onUpdate }) 
               {formData.name}
             </h1>
             <span className="px-2.5 py-0.5 bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 rounded-full text-[10px] font-bold uppercase tracking-wider">
-              {formData.plan}
+              {t('Abonnement Professionnel', 'Professional Plan')}
             </span>
           </div>
           <p className="text-xs sm:text-sm text-[#0E98A8] font-bold">
@@ -238,7 +275,7 @@ export const AccountScreen: React.FC<AccountScreenProps> = ({ user, onUpdate }) 
               className="px-3.5 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-white text-[11px] font-bold transition-all flex items-center gap-1.5 cursor-pointer"
             >
               <Upload size={13} />
-              Changer ma photo
+              {t('Changer ma photo', 'Change my photo')}
             </button>
             {formData.avatar !== '/perfil.jpg' && (
               <button
@@ -246,7 +283,7 @@ export const AccountScreen: React.FC<AccountScreenProps> = ({ user, onUpdate }) 
                 onClick={handleResetAvatar}
                 className="px-3 py-1.5 rounded-xl bg-red-500/10 hover:bg-red-500/20 text-red-400 text-[11px] font-medium transition-all cursor-pointer"
               >
-                Réinitialiser photo
+                {t('Réinitialiser photo', 'Reset photo')}
               </button>
             )}
           </div>
@@ -254,10 +291,14 @@ export const AccountScreen: React.FC<AccountScreenProps> = ({ user, onUpdate }) 
 
         {/* Level & Certs badge */}
         <div className="bg-[#122C34]/80 border border-white/10 rounded-2xl p-4 text-center shrink-0 min-w-[130px]">
-          <span className="block text-[10px] font-bold text-gray-400 uppercase tracking-wider">Statut Étudiant</span>
-          <span className="block text-xl font-black text-[#F26522] mt-0.5">Niveau {formData.level}</span>
+          <span className="block text-[10px] font-bold text-gray-400 uppercase tracking-wider">
+            {t('Statut Étudiant', 'Learner Status')}
+          </span>
+          <span className="block text-xl font-black text-[#F26522] mt-0.5">
+            {tr('profile.level')} {formData.level}
+          </span>
           <span className="inline-block mt-1 text-[9px] px-2 py-0.5 rounded-md bg-[#0A7A94]/20 text-[#0E98A8] font-bold uppercase">
-            3 Certificats
+            4 {tr('profile.certsCount')}
           </span>
         </div>
       </div>
@@ -273,7 +314,7 @@ export const AccountScreen: React.FC<AccountScreenProps> = ({ user, onUpdate }) 
           }`}
         >
           <User size={15} />
-          Informations Personnelles
+          {t('Informations Personnelles', 'Personal Information')}
         </button>
         <button
           onClick={() => setActiveTab('security')}
@@ -284,7 +325,7 @@ export const AccountScreen: React.FC<AccountScreenProps> = ({ user, onUpdate }) 
           }`}
         >
           <Shield size={15} />
-          Sécurité & Mot de passe
+          {t('Sécurité & Mot de passe', 'Security & Password')}
         </button>
         <button
           onClick={() => setActiveTab('billing')}
@@ -295,7 +336,7 @@ export const AccountScreen: React.FC<AccountScreenProps> = ({ user, onUpdate }) 
           }`}
         >
           <CreditCard size={15} />
-          Abonnement & Règlements
+          {t('Abonnement & Règlements', 'Subscription & Billing')}
         </button>
       </div>
 
@@ -306,12 +347,14 @@ export const AccountScreen: React.FC<AccountScreenProps> = ({ user, onUpdate }) 
           {/* Identity Fields */}
           <div className="bg-[#1A2B32] border border-white/10 rounded-2xl p-5 sm:p-6 space-y-4">
             <h3 className="text-xs font-bold uppercase tracking-wider text-[#0E98A8] flex items-center gap-2 pb-1 border-b border-white/5">
-              <User size={15} /> Identité & Fonction
+              <User size={15} /> {t('Identité & Fonction', 'Identity & Role')}
             </h3>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div className="space-y-1.5">
-                <label className="text-[11px] font-bold text-gray-300 uppercase tracking-wide">Nom Complet</label>
+                <label className="text-[11px] font-bold text-gray-300 uppercase tracking-wide">
+                  {t('Nom Complet', 'Full Name')}
+                </label>
                 <div className="bg-[#122C34] border border-white/10 rounded-xl px-4 py-3 flex items-center gap-3 focus-within:border-[#0A7A94] transition-colors">
                   <User size={16} className="text-gray-400" />
                   <input 
@@ -320,13 +363,15 @@ export const AccountScreen: React.FC<AccountScreenProps> = ({ user, onUpdate }) 
                     value={formData.name}
                     onChange={e => setFormData({ ...formData, name: e.target.value })}
                     className="bg-transparent text-white text-xs w-full outline-none"
-                    placeholder="Votre nom complet"
+                    placeholder={t('Votre nom complet', 'Your full name')}
                   />
                 </div>
               </div>
 
               <div className="space-y-1.5">
-                <label className="text-[11px] font-bold text-gray-300 uppercase tracking-wide">Titre Professionnel / Métier</label>
+                <label className="text-[11px] font-bold text-gray-300 uppercase tracking-wide">
+                  {t('Titre Professionnel / Métier', 'Professional Title / Role')}
+                </label>
                 <div className="bg-[#122C34] border border-white/10 rounded-xl px-4 py-3 flex items-center gap-3 focus-within:border-[#0A7A94] transition-colors">
                   <Briefcase size={16} className="text-gray-400" />
                   <input 
@@ -334,7 +379,7 @@ export const AccountScreen: React.FC<AccountScreenProps> = ({ user, onUpdate }) 
                     value={formData.title}
                     onChange={e => setFormData({ ...formData, title: e.target.value })}
                     className="bg-transparent text-white text-xs w-full outline-none"
-                    placeholder="Ex: Chef de projet, Ingénieur, Manager..."
+                    placeholder={t('Ex: Chef de projet, Ingénieur, Manager...', 'e.g. Project Manager, Engineer, Executive...')}
                   />
                 </div>
               </div>
@@ -342,13 +387,15 @@ export const AccountScreen: React.FC<AccountScreenProps> = ({ user, onUpdate }) 
 
             {/* Bio textarea */}
             <div className="space-y-1.5 pt-1">
-              <label className="text-[11px] font-bold text-gray-300 uppercase tracking-wide">Présentation / Biographie Professionnelle</label>
+              <label className="text-[11px] font-bold text-gray-300 uppercase tracking-wide">
+                {t('Présentation / Biographie Professionnelle', 'Bio / Professional Summary')}
+              </label>
               <textarea 
                 rows={3}
                 value={formData.bio}
                 onChange={e => setFormData({ ...formData, bio: e.target.value })}
                 className="w-full bg-[#122C34] border border-white/10 rounded-xl p-3.5 text-xs text-white outline-none focus:border-[#0A7A94] transition-colors resize-none leading-relaxed"
-                placeholder="Décrivez votre parcours et vos objectifs sur Cercle Hub..."
+                placeholder={t('Décrivez votre parcours et vos objectifs sur Cercle Hub...', 'Describe your background and goals on Cercle Hub...')}
               />
             </div>
           </div>
@@ -356,12 +403,14 @@ export const AccountScreen: React.FC<AccountScreenProps> = ({ user, onUpdate }) 
           {/* Contact & Location Fields */}
           <div className="bg-[#1A2B32] border border-white/10 rounded-2xl p-5 sm:p-6 space-y-4">
             <h3 className="text-xs font-bold uppercase tracking-wider text-[#0E98A8] flex items-center gap-2 pb-1 border-b border-white/5">
-              <Phone size={15} /> Contact & Localisation
+              <Phone size={15} /> {t('Contact & Localisation', 'Contact & Location')}
             </h3>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div className="space-y-1.5">
-                <label className="text-[11px] font-bold text-gray-300 uppercase tracking-wide">Adresse E-mail Officielle</label>
+                <label className="text-[11px] font-bold text-gray-300 uppercase tracking-wide">
+                  {t('Adresse E-mail Officielle', 'Official Email Address')}
+                </label>
                 <div className="bg-[#122C34] border border-white/10 rounded-xl px-4 py-3 flex items-center gap-3 focus-within:border-[#0A7A94] transition-colors">
                   <Mail size={16} className="text-gray-400" />
                   <input 
@@ -376,7 +425,9 @@ export const AccountScreen: React.FC<AccountScreenProps> = ({ user, onUpdate }) 
               </div>
 
               <div className="space-y-1.5">
-                <label className="text-[11px] font-bold text-gray-300 uppercase tracking-wide">Téléphone / WhatsApp (RDC)</label>
+                <label className="text-[11px] font-bold text-gray-300 uppercase tracking-wide">
+                  {t('Téléphone / WhatsApp (RDC)', 'Phone / WhatsApp (DRC)')}
+                </label>
                 <div className="bg-[#122C34] border border-white/10 rounded-xl px-4 py-3 flex items-center gap-3 focus-within:border-[#0A7A94] transition-colors">
                   <Phone size={16} className="text-gray-400" />
                   <input 
@@ -390,7 +441,9 @@ export const AccountScreen: React.FC<AccountScreenProps> = ({ user, onUpdate }) 
               </div>
 
               <div className="space-y-1.5">
-                <label className="text-[11px] font-bold text-gray-300 uppercase tracking-wide">Ville / Province</label>
+                <label className="text-[11px] font-bold text-gray-300 uppercase tracking-wide">
+                  {t('Ville / Province', 'City / Province')}
+                </label>
                 <div className="bg-[#122C34] border border-white/10 rounded-xl px-4 py-3 flex items-center gap-3 focus-within:border-[#0A7A94] transition-colors">
                   <MapPin size={16} className="text-gray-400" />
                   <input 
@@ -398,13 +451,15 @@ export const AccountScreen: React.FC<AccountScreenProps> = ({ user, onUpdate }) 
                     value={formData.city}
                     onChange={e => setFormData({ ...formData, city: e.target.value })}
                     className="bg-transparent text-white text-xs w-full outline-none"
-                    placeholder="Ex: Kinshasa, Gombe"
+                    placeholder={t('Ex: Kinshasa, Gombe', 'e.g. Kinshasa, Gombe')}
                   />
                 </div>
               </div>
 
               <div className="space-y-1.5">
-                <label className="text-[11px] font-bold text-gray-300 uppercase tracking-wide">Adresse Résidentielle / Bureau</label>
+                <label className="text-[11px] font-bold text-gray-300 uppercase tracking-wide">
+                  {t('Adresse Résidentielle / Bureau', 'Residential / Office Address')}
+                </label>
                 <div className="bg-[#122C34] border border-white/10 rounded-xl px-4 py-3 flex items-center gap-3 focus-within:border-[#0A7A94] transition-colors">
                   <MapPin size={16} className="text-gray-400" />
                   <input 
@@ -412,7 +467,7 @@ export const AccountScreen: React.FC<AccountScreenProps> = ({ user, onUpdate }) 
                     value={formData.address}
                     onChange={e => setFormData({ ...formData, address: e.target.value })}
                     className="bg-transparent text-white text-xs w-full outline-none"
-                    placeholder="Avenue, Numéro, Bâtiment"
+                    placeholder={t('Avenue, Numéro, Bâtiment', 'Street, Number, Building')}
                   />
                 </div>
               </div>
@@ -422,7 +477,7 @@ export const AccountScreen: React.FC<AccountScreenProps> = ({ user, onUpdate }) 
           {/* Skills CRUD */}
           <div className="bg-[#1A2B32] border border-white/10 rounded-2xl p-5 sm:p-6 space-y-4">
             <h3 className="text-xs font-bold uppercase tracking-wider text-[#0E98A8] flex items-center gap-2 pb-1 border-b border-white/5">
-              <CheckCircle size={15} /> Compétences & Spécialités d'Apprentissage
+              <CheckCircle size={15} /> {t('Compétences & Spécialités d\'Apprentissage', 'Skills & Learning Specialties')}
             </h3>
 
             <div className="flex flex-wrap gap-2 pt-1">
@@ -436,7 +491,7 @@ export const AccountScreen: React.FC<AccountScreenProps> = ({ user, onUpdate }) 
                     type="button" 
                     onClick={() => handleRemoveSkill(skill)}
                     className="hover:text-red-400 text-gray-400 cursor-pointer p-0.5"
-                    title={`Supprimer ${skill}`}
+                    title={t(`Supprimer ${skill}`, `Remove ${skill}`)}
                   >
                     <X size={13} />
                   </button>
@@ -451,7 +506,7 @@ export const AccountScreen: React.FC<AccountScreenProps> = ({ user, onUpdate }) 
                 value={newSkill}
                 onChange={e => setNewSkill(e.target.value)}
                 onKeyDown={e => { if (e.key === 'Enter') { e.preventDefault(); handleAddSkill(); } }}
-                placeholder="Ajouter une compétence (ex: Énergies Vertes)"
+                placeholder={t('Ajouter une compétence (ex: Énergies Vertes)', 'Add a skill (e.g. Green Energy)')}
                 className="flex-1 bg-[#122C34] border border-white/10 rounded-xl px-3.5 py-2 text-xs text-white outline-none focus:border-[#0A7A94]"
               />
               <button
@@ -460,7 +515,7 @@ export const AccountScreen: React.FC<AccountScreenProps> = ({ user, onUpdate }) 
                 className="px-4 py-2 bg-[#0A7A94] hover:bg-[#0E98A8] text-white rounded-xl text-xs font-bold flex items-center gap-1.5 cursor-pointer transition-colors"
               >
                 <Plus size={14} />
-                Ajouter
+                {t('Ajouter', 'Add')}
               </button>
             </div>
           </div>
@@ -475,12 +530,12 @@ export const AccountScreen: React.FC<AccountScreenProps> = ({ user, onUpdate }) 
               {isSaving ? (
                 <>
                   <RefreshCw size={15} className="animate-spin" />
-                  <span>Enregistrement...</span>
+                  <span>{t('Enregistrement...', 'Saving...')}</span>
                 </>
               ) : (
                 <>
                   <Save size={15} />
-                  <span>Enregistrer les modifications</span>
+                  <span>{t('Enregistrer les modifications', 'Save Changes')}</span>
                 </>
               )}
             </button>
@@ -494,7 +549,7 @@ export const AccountScreen: React.FC<AccountScreenProps> = ({ user, onUpdate }) 
           
           <form onSubmit={handlePasswordUpdate} className="bg-[#1A2B32] border border-white/10 rounded-2xl p-5 sm:p-6 space-y-4">
             <h3 className="text-xs font-bold uppercase tracking-wider text-[#0E98A8] flex items-center gap-2 pb-1 border-b border-white/5">
-              <KeyRound size={15} /> Modification du Mot de Passe
+              <KeyRound size={15} /> {t('Modification du Mot de Passe', 'Change Password')}
             </h3>
 
             {passwordFeedback && (
@@ -510,7 +565,9 @@ export const AccountScreen: React.FC<AccountScreenProps> = ({ user, onUpdate }) 
 
             <div className="space-y-3 max-w-lg">
               <div className="space-y-1.5">
-                <label className="text-[11px] font-bold text-gray-300 uppercase">Mot de passe actuel</label>
+                <label className="text-[11px] font-bold text-gray-300 uppercase">
+                  {t('Mot de passe actuel', 'Current Password')}
+                </label>
                 <div className="bg-[#122C34] border border-white/10 rounded-xl px-4 py-3 flex items-center gap-3 focus-within:border-[#0A7A94]">
                   <Lock size={15} className="text-gray-400" />
                   <input 
@@ -531,28 +588,32 @@ export const AccountScreen: React.FC<AccountScreenProps> = ({ user, onUpdate }) 
               </div>
 
               <div className="space-y-1.5">
-                <label className="text-[11px] font-bold text-gray-300 uppercase">Nouveau mot de passe</label>
+                <label className="text-[11px] font-bold text-gray-300 uppercase">
+                  {t('Nouveau mot de passe', 'New Password')}
+                </label>
                 <div className="bg-[#122C34] border border-white/10 rounded-xl px-4 py-3 flex items-center gap-3 focus-within:border-[#0A7A94]">
                   <Lock size={15} className="text-gray-400" />
                   <input 
                     type={showPassword ? 'text' : 'password'}
                     value={newPassword}
                     onChange={e => setNewPassword(e.target.value)}
-                    placeholder="Minimum 6 caractères"
+                    placeholder={t('Minimum 6 caractères', 'Minimum 6 characters')}
                     className="bg-transparent text-white text-xs w-full outline-none"
                   />
                 </div>
               </div>
 
               <div className="space-y-1.5">
-                <label className="text-[11px] font-bold text-gray-300 uppercase">Confirmer le nouveau mot de passe</label>
+                <label className="text-[11px] font-bold text-gray-300 uppercase">
+                  {t('Confirmer le nouveau mot de passe', 'Confirm New Password')}
+                </label>
                 <div className="bg-[#122C34] border border-white/10 rounded-xl px-4 py-3 flex items-center gap-3 focus-within:border-[#0A7A94]">
                   <Lock size={15} className="text-gray-400" />
                   <input 
                     type={showPassword ? 'text' : 'password'}
                     value={confirmPassword}
                     onChange={e => setConfirmPassword(e.target.value)}
-                    placeholder="Répétez le mot de passe"
+                    placeholder={t('Répétez le mot de passe', 'Repeat password')}
                     className="bg-transparent text-white text-xs w-full outline-none"
                   />
                 </div>
@@ -562,7 +623,7 @@ export const AccountScreen: React.FC<AccountScreenProps> = ({ user, onUpdate }) 
                 type="submit"
                 className="mt-2 px-5 py-2.5 bg-[#0A7A94] hover:bg-[#0E98A8] text-white rounded-xl text-xs font-bold uppercase tracking-wider transition-all cursor-pointer shadow-md"
               >
-                Mettre à jour le mot de passe
+                {t('Mettre à jour le mot de passe', 'Update Password')}
               </button>
             </div>
           </form>
@@ -573,10 +634,13 @@ export const AccountScreen: React.FC<AccountScreenProps> = ({ user, onUpdate }) 
               <div>
                 <h3 className="text-xs font-bold uppercase tracking-wider text-white flex items-center gap-2">
                   <Shield size={16} className="text-emerald-400" />
-                  Authentification à Deux Facteurs (2FA)
+                  {t('Authentification à Deux Facteurs (2FA)', 'Two-Factor Authentication (2FA)')}
                 </h3>
                 <p className="text-[11px] text-gray-400 mt-1 max-w-md">
-                  Sécurisez vos accès avec un code envoyé par SMS sur votre numéro WhatsApp ou généré via une application d'authentification.
+                  {t(
+                    'Sécurisez vos accès avec un code envoyé par SMS sur votre numéro WhatsApp ou généré via une application d\'authentification.',
+                    'Secure your access with an SMS code sent to your WhatsApp number or generated by an authenticator app.'
+                  )}
                 </p>
               </div>
 
@@ -584,7 +648,10 @@ export const AccountScreen: React.FC<AccountScreenProps> = ({ user, onUpdate }) 
                 type="button"
                 onClick={() => {
                   setTwoFactorEnabled(!twoFactorEnabled);
-                  showToast(twoFactorEnabled ? 'Authentification 2FA désactivée.' : 'Authentification 2FA activée avec succès !');
+                  showToast(twoFactorEnabled
+                    ? t('Authentification 2FA désactivée.', '2FA disabled.')
+                    : t('Authentification 2FA activée avec succès !', '2FA enabled successfully!')
+                  );
                 }}
                 className={`w-12 h-6 rounded-full relative transition-colors cursor-pointer shrink-0 ${
                   twoFactorEnabled ? 'bg-emerald-500' : 'bg-gray-700'
@@ -607,20 +674,25 @@ export const AccountScreen: React.FC<AccountScreenProps> = ({ user, onUpdate }) 
           <div className="bg-gradient-to-br from-[#1A2B32] via-[#0A7A94]/25 to-[#1A2B32] border border-[#0A7A94]/40 rounded-2xl p-6 shadow-xl space-y-4">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
               <div>
-                <span className="text-[10px] font-bold uppercase tracking-widest text-[#0E98A8]">Formule en cours</span>
+                <span className="text-[10px] font-bold uppercase tracking-widest text-[#0E98A8]">
+                  {t('Formule en cours', 'Current Plan')}
+                </span>
                 <h2 className="text-xl font-black text-white uppercase tracking-tight mt-0.5">
-                  Abonnement Professionnel Annuel
+                  {t('Abonnement Professionnel Annuel', 'Annual Professional Subscription')}
                 </h2>
                 <p className="text-xs text-gray-300 mt-1">
-                  Accès illimité à tous les parcours, masterclasses certifiantes et supports pédagogiques hors-ligne.
+                  {t(
+                    'Accès illimité à tous les parcours, masterclasses certifiantes et supports pédagogiques hors-ligne.',
+                    'Unlimited access to all learning trails, certified masterclasses, and offline study materials.'
+                  )}
                 </p>
               </div>
 
               <div className="text-right sm:text-right shrink-0">
-                <span className="text-2xl font-black text-white">29,00 $</span>
-                <span className="text-xs text-gray-400 font-semibold"> / mois</span>
+                <span className="text-2xl font-black text-white">$29.00</span>
+                <span className="text-xs text-gray-400 font-semibold"> {t('/ mois', '/ month')}</span>
                 <span className="block text-[10px] text-emerald-400 font-bold uppercase mt-1">
-                  Renouvellement le 01/03/2026
+                  {t('Renouvellement le 01/03/2026', 'Renews on 03/01/2026')}
                 </span>
               </div>
             </div>
@@ -628,14 +700,16 @@ export const AccountScreen: React.FC<AccountScreenProps> = ({ user, onUpdate }) 
             <div className="pt-2 border-t border-white/10 flex flex-wrap items-center justify-between gap-3">
               <div className="flex items-center gap-2 text-xs text-gray-300">
                 <CreditCard size={15} className="text-[#0E98A8]" />
-                <span>Mode de prélèvement : <strong>M-Pesa / Carte Bancaire</strong></span>
+                <span>
+                  {t('Mode de prélèvement :', 'Payment method:')} <strong>{t('M-Pesa / Carte Bancaire', 'M-Pesa / Credit Card')}</strong>
+                </span>
               </div>
               <button 
                 type="button"
-                onClick={() => showToast('Votre abonnement est actuellement actif et à jour.')}
+                onClick={() => showToast(t('Votre abonnement est actuellement actif et à jour.', 'Your subscription is currently active and up to date.'))}
                 className="px-4 py-2 bg-white/10 hover:bg-white/20 text-white rounded-xl text-xs font-bold uppercase tracking-wider transition-colors cursor-pointer"
               >
-                Gérer le forfait
+                {t('Gérer le forfait', 'Manage Plan')}
               </button>
             </div>
           </div>
@@ -643,7 +717,7 @@ export const AccountScreen: React.FC<AccountScreenProps> = ({ user, onUpdate }) 
           {/* Payment History */}
           <div className="bg-[#1A2B32] border border-white/10 rounded-2xl p-5 sm:p-6 space-y-4">
             <h3 className="text-xs font-bold uppercase tracking-wider text-[#0E98A8] flex items-center gap-2 pb-1 border-b border-white/5">
-              <Clock size={15} /> Historique des Règlements & Reçus
+              <Clock size={15} /> {t('Historique des Règlements & Reçus', 'Payment History & Receipts')}
             </h3>
 
             <div className="space-y-2.5">
@@ -664,7 +738,7 @@ export const AccountScreen: React.FC<AccountScreenProps> = ({ user, onUpdate }) 
                         </span>
                       </div>
                       <p className="text-[10px] text-gray-400 mt-0.5">
-                        {pay.date} • {pay.method} • Réf: {pay.ref}
+                        {pay.date} • {pay.method} • {t('Réf:', 'Ref:')} {pay.ref}
                       </p>
                     </div>
                   </div>
@@ -677,7 +751,7 @@ export const AccountScreen: React.FC<AccountScreenProps> = ({ user, onUpdate }) 
                       className="px-3 py-1.5 bg-white/5 hover:bg-[#0A7A94] rounded-lg text-white text-[11px] font-semibold flex items-center gap-1.5 transition-colors cursor-pointer"
                     >
                       <Download size={13} />
-                      Reçu PDF
+                      {t('Reçu PDF', 'PDF Receipt')}
                     </button>
                   </div>
                 </div>

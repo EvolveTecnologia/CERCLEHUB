@@ -4,6 +4,7 @@ import { Category } from '../types';
 import CourseCard from '../components/CourseCard';
 import { GraduationCap, Leaf, Cpu, Utensils, Briefcase, Globe, Check, Plus, Play } from 'lucide-react';
 import { Logo } from '../components/Logo';
+import { useLanguage } from '../contexts/LanguageContext';
 
 interface HomeScreenProps {
   onCourseClick: (id: string) => void;
@@ -13,51 +14,64 @@ interface HomeScreenProps {
 }
 
 const HomeScreen: React.FC<HomeScreenProps> = ({ onCourseClick, onCategoryClick, myListIds = [], onToggleMyList }) => {
+  const { tr, t } = useLanguage();
   const [currentSlide, setCurrentSlide] = useState(0);
   const touchStartX = useRef<number | null>(null);
 
   const slides = [
     {
       id: 'eja-medio-profissional',
-      title: 'DIGITALISATION & LEADERSHIP',
-      subtitle: 'Nouveauté',
-      description: 'Développez les compétences managériales et numériques clés recherchées par les entreprises en RDC.',
+      title: t('DIGITALISATION & LEADERSHIP', 'DIGITALIZATION & LEADERSHIP'),
+      subtitle: t('Nouveauté', 'New'),
+      description: t(
+        'Développez les compétences managériales et numériques clés recherchées par les entreprises en RDC.',
+        'Develop key managerial and digital skills sought by enterprises across the DRC.'
+      ),
       image: 'https://images.unsplash.com/photo-1503676260728-1c00da094a0b?q=80&w=1200&auto=format&fit=crop',
-      category: 'Formation Professionnelle'
+      category: t('Formation Professionnelle', 'Professional Training')
     },
     {
       id: 'ingles-industria',
-      title: 'ANGLAIS PROFESSIONNEL',
-      subtitle: 'Carrière',
-      description: 'La langue internationale des affaires et du commerce panafricain, du niveau débutant à avancé.',
+      title: t('ANGLAIS PROFESSIONNEL', 'BUSINESS ENGLISH'),
+      subtitle: t('Carrière', 'Career'),
+      description: t(
+        'La langue internationale des affaires et du commerce panafricain, du niveau débutant à avancé.',
+        'The international language of business and pan-African trade, from beginner to advanced levels.'
+      ),
       image: 'https://images.unsplash.com/photo-1513635269975-59663e0ac1ad?q=80&w=1200&auto=format&fit=crop',
-      category: 'Langues & Affaires'
+      category: t('Langues & Affaires', 'Languages & Business')
     },
     {
       id: 'industria-40',
-      title: 'INDUSTRIE 4.0 & IA',
-      subtitle: 'Technologie',
-      description: 'Préparez-vous à l\'automatisation, aux outils d\'IA et à la transformation des entreprises à Kinshasa.',
+      title: t('INDUSTRIE 4.0 & IA', 'INDUSTRY 4.0 & AI'),
+      subtitle: t('Technologie', 'Technology'),
+      description: t(
+        'Préparez-vous à l\'automatisation, aux outils d\'IA et à la transformation des entreprises à Kinshasa.',
+        'Prepare for automation, AI tools, and enterprise transformation in Kinshasa.'
+      ),
       image: 'https://images.unsplash.com/photo-1581091226825-a6a2a5aee158?q=80&w=1200&auto=format&fit=crop',
-      category: 'Innovation Technologique'
+      category: t('Innovation Technologique', 'Technological Innovation')
     },
     {
       id: 'educacao-ambiental',
-      title: 'ENVIRONNEMENT & RSE EN RDC',
-      subtitle: 'Durabilité',
-      description: 'Maîtrisez les normes écologiques, l\'énergie verte et l\'impact socio-environnemental.',
+      title: t('ENVIRONNEMENT & RSE EN RDC', 'ENVIRONMENT & CSR IN DRC'),
+      subtitle: t('Durabilité', 'Sustainability'),
+      description: t(
+        'Maîtrisez les normes écologiques, l\'énergie verte et l\'impact socio-environnemental.',
+        'Master environmental standards, clean energy, and sustainable socio-environmental impact.'
+      ),
       image: 'https://images.unsplash.com/photo-1532996122724-e3c354a0b15b?q=80&w=1200&auto=format&fit=crop',
-      category: 'Développement Durable'
+      category: t('Développement Durable', 'Sustainable Development')
     }
   ];
 
   const categories = [
-    { id: Category.Educacao, label: 'Éducation', icon: GraduationCap, color: 'from-[#0A7A94]/40 to-[#06586B]/70' },
-    { id: Category.Idiomas, label: 'Langues', icon: Globe, color: 'from-[#0A6B83]/40 to-[#122C34]/80' },
-    { id: Category.Sustentabilidade, label: 'Durabilité', icon: Leaf, color: 'from-emerald-800/40 to-[#0A7A94]/60' },
-    { id: Category.Tecnologia, label: 'Technologie', icon: Cpu, color: 'from-[#0A7A94]/40 to-[#F26522]/50' },
-    { id: Category.Alimentos, label: 'Agroalimentaire', icon: Utensils, color: 'from-amber-700/40 to-[#F26522]/60' },
-    { id: Category.Gestao, label: 'Gestion', icon: Briefcase, color: 'from-[#122C34]/60 to-[#0A7A94]/60' },
+    { id: Category.Educacao, label: tr('home.cat.edu'), icon: GraduationCap, color: 'from-[#0A7A94]/40 to-[#06586B]/70' },
+    { id: Category.Idiomas, label: tr('home.cat.lang'), icon: Globe, color: 'from-[#0A6B83]/40 to-[#122C34]/80' },
+    { id: Category.Sustentabilidade, label: tr('home.cat.sust'), icon: Leaf, color: 'from-emerald-800/40 to-[#0A7A94]/60' },
+    { id: Category.Tecnologia, label: tr('home.cat.tech'), icon: Cpu, color: 'from-[#0A7A94]/40 to-[#F26522]/50' },
+    { id: Category.Alimentos, label: tr('home.cat.food'), icon: Utensils, color: 'from-amber-700/40 to-[#F26522]/60' },
+    { id: Category.Gestao, label: tr('home.cat.mgmt'), icon: Briefcase, color: 'from-[#122C34]/60 to-[#0A7A94]/60' },
   ];
 
   useEffect(() => {
@@ -177,14 +191,14 @@ const HomeScreen: React.FC<HomeScreenProps> = ({ onCourseClick, onCategoryClick,
                       onClick={() => onCourseClick(slide.id)}
                       className="flex items-center gap-2 bg-[#F26522] hover:bg-[#EE591D] text-white px-4 sm:px-6 py-2.5 rounded-xl font-bold transition-all uppercase tracking-wider text-xs md:text-sm hover:scale-[1.03] active:scale-95 shadow-md shadow-[#F26522]/30 cursor-pointer"
                     >
-                      <Play size={15} className="fill-white" /> Regarder
+                      <Play size={15} className="fill-white" /> {tr('home.watch')}
                     </button>
                     <button 
                       onClick={() => onToggleMyList && onToggleMyList(slide.id)}
                       className="flex items-center gap-1.5 bg-white/10 hover:bg-white/20 text-white border border-white/20 px-3.5 sm:px-5 py-2.5 rounded-xl font-bold transition-all uppercase tracking-wider text-xs md:text-sm hover:scale-[1.03] active:scale-95 cursor-pointer"
                     >
                       {isInList ? <Check size={15} /> : <Plus size={15} />}
-                      {isInList ? 'Dans ma liste' : 'Ma Liste'}
+                      {isInList ? tr('home.inMyList') : tr('home.myList')}
                     </button>
                   </div>
 
@@ -210,7 +224,7 @@ const HomeScreen: React.FC<HomeScreenProps> = ({ onCourseClick, onCategoryClick,
 
       {/* Categories Row */}
       <div className={`mb-6 md:mb-8 relative z-20 ${CONTENT_PADDING}`}>
-        <h3 className="text-xs font-bold text-gray-400 mb-2.5 uppercase tracking-wider">Parcourir par Catégories</h3>
+        <h3 className="text-xs font-bold text-gray-400 mb-2.5 uppercase tracking-wider">{tr('home.browseCategories')}</h3>
         <div className="grid grid-cols-3 sm:grid-cols-3 md:grid-cols-6 gap-2.5 sm:gap-3 md:gap-4">
           {categories.map((cat) => {
             const Icon = cat.icon;
@@ -231,16 +245,14 @@ const HomeScreen: React.FC<HomeScreenProps> = ({ onCourseClick, onCategoryClick,
         </div>
       </div>
 
-
-
       {/* Content Rows */}
       <div className="space-y-4">
-        <SectionRow title="Éducation & Qualification" category={Category.Educacao} />
-        <SectionRow title="Technologie & Innovation Digitale" category={Category.Tecnologia} />
-        <SectionRow title="Langues & Communication Internationale" category={Category.Idiomas} />
-        <SectionRow title="Environnement & Responsabilité Sociétale" category={Category.Sustentabilidade} />
-        <SectionRow title="Agroalimentaire & Production Locale" category={Category.Alimentos} />
-        <SectionRow title="Gestion, Management & Entrepreneuriat" category={Category.Gestao} />
+        <SectionRow title={tr('home.row.edu')} category={Category.Educacao} />
+        <SectionRow title={tr('home.row.tech')} category={Category.Tecnologia} />
+        <SectionRow title={tr('home.row.lang')} category={Category.Idiomas} />
+        <SectionRow title={tr('home.row.sust')} category={Category.Sustentabilidade} />
+        <SectionRow title={tr('home.row.food')} category={Category.Alimentos} />
+        <SectionRow title={tr('home.row.mgmt')} category={Category.Gestao} />
       </div>
 
       <style>{`

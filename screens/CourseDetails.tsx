@@ -1,7 +1,8 @@
 import React, { useState, useEffect } from 'react';
 import { Course, Lesson, Material } from '../types';
 import { Play, Download, Star, ChevronLeft, CheckCircle, FileText, AlertCircle, RotateCcw, Check, ChevronDown, ChevronUp, Sparkles } from 'lucide-react';
-import GeminiStudyAssistant from '../components/GeminiStudyAssistant';
+import VirtualTutorAssistant from '../components/VirtualTutorAssistant';
+import { useLanguage } from '../contexts/LanguageContext';
 
 interface CourseDetailsProps {
   course: Course;
@@ -24,6 +25,7 @@ const CourseDetails: React.FC<CourseDetailsProps> = ({
   onRemoveDownload, 
   onToggleMyList 
 }) => {
+  const { t } = useLanguage();
   const [activeTab, setActiveTab] = useState<'lecons' | 'supports' | 'activites' | 'tuteur'>('lecons');
   const [deleteConfirmId, setDeleteConfirmId] = useState<string | null>(null);
   const [lessonProgress, setLessonProgress] = useState<Record<string, number>>({});
@@ -122,7 +124,7 @@ const CourseDetails: React.FC<CourseDetailsProps> = ({
             {course.title}
           </h1>
           <p className="text-[#0E98A8] text-xs sm:text-sm font-bold">
-            {course.category} • Formateur : {course.instructor}
+            {course.category} • {t('Formateur :', 'Instructor:')} {course.instructor}
           </p>
           <p className="text-gray-300 text-xs sm:text-sm max-w-3xl leading-relaxed line-clamp-3 md:line-clamp-none">
             {course.description}
@@ -134,15 +136,15 @@ const CourseDetails: React.FC<CourseDetailsProps> = ({
               onClick={() => course.modules?.[0]?.lessons?.[0] && onLessonClick(course.modules[0].lessons[0])}
               className="flex-1 sm:flex-none sm:w-64 flex items-center justify-center gap-2.5 bg-[#F26522] hover:bg-[#EE591D] text-white py-3 sm:py-3.5 px-5 rounded-xl font-bold transition-transform active:scale-95 shadow-md uppercase tracking-wider text-xs cursor-pointer"
             >
-              <Play size={16} fill="currentColor" /> REGARDER MAINTENANT
+              <Play size={16} fill="currentColor" /> {t('REGARDER MAINTENANT', 'WATCH NOW')}
             </button>
             <button 
               onClick={() => setActiveTab('tuteur')}
               className="flex items-center justify-center gap-2 px-4 sm:px-5 py-3 sm:py-3.5 bg-gradient-to-r from-[#0A7A94] to-[#0E98A8] hover:from-[#0E98A8] hover:to-[#0A7A94] text-white rounded-xl font-bold transition-all shadow-md uppercase tracking-wider text-xs cursor-pointer border border-white/15"
             >
-              <Sparkles size={15} className="text-amber-300" /> Poser une question à l'IA
+              <Sparkles size={15} className="text-amber-300" /> {t("Poser une question à l'IA", 'Ask AI Assistant')}
             </button>
-            <button className="w-11 h-11 flex-shrink-0 flex items-center justify-center bg-[#1A2B32] border border-white/10 rounded-xl hover:bg-[#1A2B32]/80 transition-colors text-white shadow-md cursor-pointer" title="Télécharger">
+            <button className="w-11 h-11 flex-shrink-0 flex items-center justify-center bg-[#1A2B32] border border-white/10 rounded-xl hover:bg-[#1A2B32]/80 transition-colors text-white shadow-md cursor-pointer" title={t('Télécharger', 'Download')}>
               <Download size={18} />
             </button>
           </div>
@@ -153,10 +155,10 @@ const CourseDetails: React.FC<CourseDetailsProps> = ({
       <div className="border-b border-white/10 px-4 sm:px-8 md:px-12 max-w-6xl mx-auto">
         <div className="flex gap-4 sm:gap-6 md:gap-8 overflow-x-auto hide-scrollbar">
           {[
-            { id: 'lecons', label: 'Leçons & Modules' },
-            { id: 'supports', label: 'Supports Pédagogiques' },
-            { id: 'activites', label: 'Évaluation & Quiz' },
-            { id: 'tuteur', label: '✨ Tuteur IA Gemini' }
+            { id: 'lecons', label: t('Leçons & Modules', 'Lessons & Modules') },
+            { id: 'supports', label: t('Supports Pédagogiques', 'Study Materials') },
+            { id: 'activites', label: t('Évaluation & Quiz', 'Assessment & Quiz') },
+            { id: 'tuteur', label: t('✨ Assistante Vocale IA', '✨ AI Voice Assistant') }
           ].map(tab => (
             <button
               key={tab.id}
@@ -273,34 +275,38 @@ const CourseDetails: React.FC<CourseDetailsProps> = ({
           <div className="space-y-6 animate-in fade-in duration-300 min-h-[350px]">
             {!course.quiz ? (
               <div className="text-center py-16 text-gray-400 text-xs">
-                Aucun quiz d'évaluation n'est requis pour cette session.
+                {t("Aucun quiz d'évaluation n'est requis pour cette session.", 'No assessment quiz is required for this session.')}
               </div>
             ) : !quizStarted ? (
               <div className="p-8 bg-[#1A2B32] rounded-3xl border border-white/10 text-center flex flex-col items-center">
                 <div className="w-16 h-16 bg-[#0A7A94]/20 rounded-full flex items-center justify-center mb-5 text-[#0E98A8]">
                   <RotateCcw size={30} />
                 </div>
-                <h3 className="text-base font-black uppercase mb-1">Quiz de Validation</h3>
-                <p className="text-xs text-gray-300 mb-6 max-w-sm">Testez vos acquis pour valider ce module et débloquer vos badges académiques.</p>
+                <h3 className="text-base font-black uppercase mb-1">{t('Quiz de Validation', 'Validation Quiz')}</h3>
+                <p className="text-xs text-gray-300 mb-6 max-w-sm">
+                  {t('Testez vos acquis pour valider ce module et débloquer vos badges académiques.', 'Test your knowledge to validate this module and unlock academic badges.')}
+                </p>
                 <button 
                   onClick={() => setQuizStarted(true)} 
                   className="w-full md:w-80 py-3.5 bg-[#F26522] hover:bg-[#EE591D] text-white rounded-xl font-bold text-xs tracking-wider uppercase shadow-xl transition-all cursor-pointer"
                 >
-                  DÉMARRER LE QUIZ
+                  {t('DÉMARRER LE QUIZ', 'START QUIZ')}
                 </button>
               </div>
             ) : quizFinished ? (
               <div className="p-8 bg-[#1A2B32] rounded-3xl border border-white/10 text-center">
-                <h3 className="text-xs font-bold text-[#0E98A8] uppercase tracking-wider mb-2">Score Final</h3>
+                <h3 className="text-xs font-bold text-[#0E98A8] uppercase tracking-wider mb-2">{t('Score Final', 'Final Score')}</h3>
                 <div className="text-4xl font-black text-white mb-2">{calculateScore()} / {course.quiz.length}</div>
                 <p className="text-xs text-gray-300">
-                  {calculateScore() >= (course.quiz.length / 2) ? 'Félicitations, vous avez validé cette étape !' : 'Continuez à réviser et réessayez.'}
+                  {calculateScore() >= (course.quiz.length / 2)
+                    ? t('Félicitations, vous avez validé cette étape !', 'Congratulations, you passed this stage!')
+                    : t('Continuez à réviser et réessayez.', 'Keep reviewing and try again.')}
                 </p>
                 <button 
                   onClick={resetQuiz} 
                   className="mt-6 text-[#F26522] hover:text-[#EE591D] font-bold uppercase text-xs tracking-wider cursor-pointer"
                 >
-                  Refaire le test
+                  {t('Refaire le test', 'Retake Quiz')}
                 </button>
               </div>
             ) : (
@@ -331,7 +337,9 @@ const CourseDetails: React.FC<CourseDetailsProps> = ({
                   onClick={handleNextQuestion} 
                   className="w-full py-4 bg-[#F26522] hover:bg-[#EE591D] text-white rounded-xl font-bold text-xs tracking-wider shadow-xl disabled:opacity-40 cursor-pointer"
                 >
-                  {currentQuestionIndex < course.quiz.length - 1 ? 'QUESTION SUIVANTE' : 'VALIDER ET TERMINER'}
+                  {currentQuestionIndex < course.quiz.length - 1
+                    ? t('QUESTION SUIVANTE', 'NEXT QUESTION')
+                    : t('VALIDER ET TERMINER', 'SUBMIT & FINISH')}
                 </button>
               </div>
             )}
@@ -341,7 +349,7 @@ const CourseDetails: React.FC<CourseDetailsProps> = ({
         {activeTab === 'tuteur' && (
           <div className="animate-in fade-in duration-300">
             <div className="h-[680px] rounded-3xl overflow-hidden border border-[#0A7A94]/30 shadow-2xl">
-              <GeminiStudyAssistant initialCourse={course} />
+              <VirtualTutorAssistant initialCourse={course} />
             </div>
           </div>
         )}
@@ -353,13 +361,13 @@ const CourseDetails: React.FC<CourseDetailsProps> = ({
             <div className="w-14 h-14 bg-red-500/20 text-red-400 rounded-full flex items-center justify-center mx-auto">
               <AlertCircle size={28} />
             </div>
-            <h3 className="text-base font-black text-white uppercase">Supprimer le téléchargement ?</h3>
+            <h3 className="text-base font-black text-white uppercase">{t('Supprimer le téléchargement ?', 'Delete download?')}</h3>
             <div className="flex flex-col gap-3">
               <button onClick={confirmDelete} className="w-full py-3.5 bg-red-600 text-white rounded-xl font-bold text-xs tracking-wider cursor-pointer">
-                CONFIRMER
+                {t('CONFIRMER', 'CONFIRM')}
               </button>
               <button onClick={() => setDeleteConfirmId(null)} className="w-full py-3.5 bg-white/10 text-white rounded-xl font-bold text-xs tracking-wider cursor-pointer">
-                ANNULER
+                {t('ANNULER', 'CANCEL')}
               </button>
             </div>
           </div>

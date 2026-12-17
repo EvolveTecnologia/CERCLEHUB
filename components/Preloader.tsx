@@ -1,7 +1,10 @@
 import React from 'react';
 import { Logo } from './Logo';
+import { useLanguage } from '../contexts/LanguageContext';
 
 const Preloader: React.FC = () => {
+  const { t } = useLanguage();
+
   return (
     <div className="fixed inset-0 z-[999] bg-[#122C34] flex flex-col items-center justify-center overflow-hidden">
       {/* Background Glow */}
@@ -19,7 +22,7 @@ const Preloader: React.FC = () => {
           </div>
           <div className="flex items-center gap-3">
             <span className="text-[10px] font-bold uppercase tracking-[0.3em] text-[#0E98A8] animate-pulse">
-              Chargement de l'expérience...
+              {t("Chargement de l'expérience...", 'Loading experience...')}
             </span>
           </div>
         </div>

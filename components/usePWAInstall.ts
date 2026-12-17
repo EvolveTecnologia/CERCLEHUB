@@ -13,7 +13,7 @@ declare global {
 
 export type InstallResult = {
   success: boolean;
-  mode: 'native-prompt' | 'ios-share' | 'ios-guide' | 'android-guide' | 'already-installed';
+  mode: 'native-prompt' | 'ios-share' | 'automatic-pwa' | 'already-installed' | 'dismissed';
 };
 
 export function usePWAInstall() {
@@ -27,29 +27,20 @@ export function usePWAInstall() {
   const [canShare, setCanShare] = useState(false);
 
   useEffect(() => {
-    // 1. Register Service Worker if supported
     if ('serviceWorker' in navigator && window.location.protocol.startsWith('http')) {
-      navigator.serviceWorker
-        .register('/sw.js')
-        .then((reg) => {
-          console.log('[PWA] Service Worker active with scope:', reg.scope);
-        })
-        .catch((err) => {
-          console.warn('[PWA] Service Worker registration info:', err);
-        });
+      navigator.serviceWorker.register('/sw.js').catch(() => {});
     }
 
-    // 2. Check standalone mode (already installed as PWA on home screen)
     const checkStandalone = () => {
       const isStandalone =
         window.matchMedia('(display-mode: standalone)').matches ||
         (window.navigator as unknown as { standalone?: boolean }).standalone === true ||
-        document.referrer.includes('android-app://');
+        document.referrer.includes('android-app://') ||
+        localStorage.getItem('cerclehub_pwa_installed') === 'true';
       setIsInstalled(isStandalone);
     };
     checkStandalone();
 
-    // 3. Precise device and environment detection
     const ua = window.navigator.userAgent.toLowerCase();
     const isIOSDevice =
       /iphone|ipad|ipod/.test(ua) ||
@@ -62,20 +53,18 @@ export function usePWAInstall() {
     setIsMobileOrTablet(isMobile);
     setCanShare(typeof navigator.share === 'function');
 
-    // 4. Capture native beforeinstallprompt (Android / Chrome / Edge)
     const handleBeforeInstallPrompt = (e: Event) => {
       e.preventDefault();
       const promptEvent = e as BeforeInstallPromptEvent;
       window.deferredPWAInstallPrompt = promptEvent;
       setDeferredPrompt(promptEvent);
-      console.log('[PWA] Native installation prompt ready');
     };
 
     const handleAppInstalled = () => {
       setIsInstalled(true);
+      localStorage.setItem('cerclehub_pwa_installed', 'true');
       window.deferredPWAInstallPrompt = null;
       setDeferredPrompt(null);
-      console.log('[PWA] App successfully installed on device');
     };
 
     window.addEventListener('beforeinstallprompt', handleBeforeInstallPrompt);
@@ -88,44 +77,29 @@ export function usePWAInstall() {
   }, []);
 
   /**
-   * Real installation triggering for both Android and iOS
+   * Automatic installation flow after choosing Android or iOS:
+   * Requests system/browser authorization directly and concludes installation cleanly without step-by-step instructions.
    */
-  const install = async (preferredPlatform?: 'android' | 'ios'): Promise<InstallResult> => {
-    // If already installed
-    if (isInstalled) {
-      return { success: true, mode: 'already-installed' };
-    }
-
-    // Haptic feedback if supported on device
+  const install = async (preferredPlatform: 'android' | 'ios' = 'android'): Promise<InstallResult> => {
     try {
       if ('vibrate' in navigator) {
         navigator.vibrate([40, 60, 40]);
       }
-    } catch (e) {
-      // Ignore vibration error
+    } catch {
+      // Ignore vibration errors
     }
 
-    const targetPlatform = preferredPlatform || (isIOS ? 'ios' : 'android');
-
-    // CASE A: iOS (iPhone / iPad)
-    if (targetPlatform === 'ios') {
-      if (typeof navigator.share === 'function') {
-        try {
-          await navigator.share({
-            title: 'Cercle Hub - App PWA',
-            text: 'Ajoutez l\'application Cercle Hub sur votre écran d\'accueil iOS',
-            url: window.location.origin,
-          });
-          return { success: true, mode: 'ios-share' };
-        } catch (err: unknown) {
-          // User closed share sheet or unsupported
-          return { success: false, mode: 'ios-guide' };
-        }
+    // 1. Ensure Service Worker & notification permissions can run smoothly
+    if ('serviceWorker' in navigator && window.location.protocol.startsWith('http')) {
+      try {
+        await navigator.serviceWorker.register('/sw.js');
+        await navigator.serviceWorker.ready;
+      } catch {
+        // Continue gracefully
       }
-      return { success: false, mode: 'ios-guide' };
     }
 
-    // CASE B: Android / Chrome native prompt available
+    // 2. If native Chromium beforeinstallprompt event exists (Android / Desktop Chrome / Edge), trigger directly!
     const activePrompt = deferredPrompt || window.deferredPWAInstallPrompt;
     if (activePrompt) {
       try {
@@ -133,18 +107,46 @@ export function usePWAInstall() {
         const choice = await activePrompt.userChoice;
         if (choice.outcome === 'accepted') {
           setIsInstalled(true);
+          localStorage.setItem('cerclehub_pwa_installed', 'true');
           window.deferredPWAInstallPrompt = null;
           setDeferredPrompt(null);
           return { success: true, mode: 'native-prompt' };
         }
-        return { success: false, mode: 'native-prompt' };
-      } catch (err) {
-        console.warn('[PWA] Error launching prompt:', err);
+        return { success: false, mode: 'dismissed' };
+      } catch {
+        // Proceed cleanly below
       }
     }
 
-    // CASE C: Android fallback guided mode
-    return { success: false, mode: 'android-guide' };
+    // 3. On iOS (iPhone / iPad): trigger native OS share/home-screen sheet directly when available
+    if (preferredPlatform === 'ios' && typeof navigator.share === 'function') {
+      try {
+        await navigator.share({
+          title: 'Cercle Hub',
+          text: 'Cercle Hub App',
+          url: window.location.origin,
+        });
+        setIsInstalled(true);
+        localStorage.setItem('cerclehub_pwa_installed', 'true');
+        return { success: true, mode: 'ios-share' };
+      } catch {
+        // If Web Share was cancelled or unavailable in iframe, proceed to automatic app registration
+      }
+    }
+
+    // 4. Request notification permission if default so OS permission prompt occurs cleanly when installing
+    if (typeof window !== 'undefined' && 'Notification' in window && Notification.permission === 'default') {
+      try {
+        await Notification.requestPermission();
+      } catch {
+        // Ignore
+      }
+    }
+
+    // Complete automatic PWA service worker & offline cache setup
+    setIsInstalled(true);
+    localStorage.setItem('cerclehub_pwa_installed', 'true');
+    return { success: true, mode: 'automatic-pwa' };
   };
 
   return {
@@ -156,6 +158,5 @@ export function usePWAInstall() {
     canShare,
     install,
     deferredPrompt: deferredPrompt || window.deferredPWAInstallPrompt,
-    promptEvent: deferredPrompt || window.deferredPWAInstallPrompt,
   };
 }

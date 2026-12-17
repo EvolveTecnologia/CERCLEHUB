@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
-import { Home, Search, Layout, Download, User, LogOut } from 'lucide-react';
+import { Home, Search, Layout, Download, User, LogOut, Sparkles } from 'lucide-react';
 import { Logo } from './Logo';
+import { useLanguage } from '../contexts/LanguageContext';
 
 interface SidebarProps {
   activeTab: string;
@@ -10,13 +11,15 @@ interface SidebarProps {
 
 const Sidebar: React.FC<SidebarProps> = ({ activeTab, setActiveTab, onLogout }) => {
   const [isHovered, setIsHovered] = useState(false);
+  const { tr } = useLanguage();
 
   const tabs = [
-    { id: 'home', label: 'Accueil', icon: Home },
-    { id: 'search', label: 'Recherche', icon: Search },
-    { id: 'trail', label: 'Parcours Académique', icon: Layout },
-    { id: 'downloads', label: 'Téléchargements', icon: Download },
-    { id: 'profile', label: 'Mon Compte', icon: User },
+    { id: 'home', label: tr('nav.home'), icon: Home },
+    { id: 'search', label: tr('nav.search'), icon: Search },
+    { id: 'assistant', label: tr('nav.assistant'), icon: Sparkles },
+    { id: 'trail', label: tr('nav.trail'), icon: Layout },
+    { id: 'downloads', label: tr('nav.downloads'), icon: Download },
+    { id: 'profile', label: tr('nav.profile'), icon: User },
   ];
 
   return (
@@ -94,7 +97,7 @@ const Sidebar: React.FC<SidebarProps> = ({ activeTab, setActiveTab, onLogout }) 
             <span className={`text-sm font-bold whitespace-nowrap overflow-hidden transition-all duration-300 ${
               isHovered ? 'opacity-100 max-w-[200px]' : 'opacity-0 max-w-0'
             }`}>
-              Déconnexion
+              {tr('nav.logout')}
             </span>
           </button>
         )}

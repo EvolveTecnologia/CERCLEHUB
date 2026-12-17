@@ -1,8 +1,9 @@
 import React, { useState } from 'react';
-import { Mail, Lock, User, Eye, EyeOff, ArrowLeft, Phone, FileText, Shield, Check, Home, AlertCircle, Sparkles, Smartphone, Tablet, Download } from 'lucide-react';
+import { Mail, Lock, User, Eye, EyeOff, Phone, Home, AlertCircle, Sparkles, Smartphone, Download } from 'lucide-react';
 import { Logo } from '../components/Logo';
 import { usePWAInstall } from '../components/usePWAInstall';
 import { PWAInstallModal } from '../components/PWAInstallModal';
+import { useLanguage } from '../contexts/LanguageContext';
 
 interface AuthScreenProps {
   onLogin: () => void;
@@ -17,6 +18,7 @@ const AuthScreen: React.FC<AuthScreenProps> = ({ onLogin, onBack }) => {
   const [isLoading, setIsLoading] = useState(false);
   const [isInstallModalOpen, setIsInstallModalOpen] = useState(false);
   const pwa = usePWAInstall();
+  const { tr, t } = useLanguage();
   
   // Login State
   const [loginEmail, setLoginEmail] = useState('apprenant@cerclehub.cd');
@@ -33,22 +35,8 @@ const AuthScreen: React.FC<AuthScreenProps> = ({ onLogin, onBack }) => {
   });
   const [termsAccepted, setTermsAccepted] = useState(false);
 
-  const handleInstallClick = async () => {
-    // 1. Android / Chrome / Edge / Samsung Internet: trigger native OS installation without any custom popup
-    if (pwa.deferredPrompt || pwa.isInstallable) {
-      try {
-        const res = await pwa.install('android');
-        if (res.success || res.mode === 'native-prompt' || res.mode === 'already-installed') {
-          return;
-        }
-      } catch (e) {
-        console.warn('Native prompt error:', e);
-      }
-      setIsInstallModalOpen(true);
-    } else {
-      // 2. iOS Safari (iPhone / iPad) or manual fallback: open illustrated guide with high-res official brand assets
-      setIsInstallModalOpen(true);
-    }
+  const handleInstallClick = () => {
+    setIsInstallModalOpen(true);
   };
 
   const handleSubmit = (e: React.FormEvent) => {
@@ -67,10 +55,8 @@ const AuthScreen: React.FC<AuthScreenProps> = ({ onLogin, onBack }) => {
 
     // Login Logic
     if (mode === 'login') {
-      // Validate credentials (accepts both demo and any well-formed login for smooth demo experience)
       if (
         (loginEmail === 'apprenant@cerclehub.cd' && loginPassword === '@123456@') ||
-        (loginEmail === 'aluno@educaflix.app.br' && loginPassword === '@123456@') ||
         (loginEmail.includes('@') && loginPassword.length >= 6)
       ) {
         setLoginError('');
@@ -80,7 +66,7 @@ const AuthScreen: React.FC<AuthScreenProps> = ({ onLogin, onBack }) => {
           onLogin();
         }, 1200);
       } else {
-        setLoginError('Adresse email ou mot de passe incorrect (utilisez les identifiants démo).');
+        setLoginError(tr('auth.loginError'));
         setIsLoading(false);
       }
     }
@@ -95,8 +81,8 @@ const AuthScreen: React.FC<AuthScreenProps> = ({ onLogin, onBack }) => {
   const renderLogin = () => (
     <div className="w-full space-y-4 animate-in slide-in-from-bottom-4 duration-500">
       <div className="text-center space-y-1">
-        <h1 className="text-xl md:text-2xl font-black text-white uppercase tracking-tight leading-none">Accéder à votre compte</h1>
-        <p className="text-[11px] text-gray-300">Renseignez vos identifiants professionnels</p>
+        <h1 className="text-xl md:text-2xl font-black text-white uppercase tracking-tight leading-none">{tr('auth.loginTitle')}</h1>
+        <p className="text-[11px] text-gray-300">{tr('auth.loginSubtitle')}</p>
       </div>
 
       {loginError && (
@@ -114,14 +100,14 @@ const AuthScreen: React.FC<AuthScreenProps> = ({ onLogin, onBack }) => {
       >
         <span className="flex items-center gap-1.5 font-bold">
           <Sparkles size={13} className="text-[#F26522]" />
-          Identifiants Démo (cliquez pour remplir)
+          {tr('auth.demoPill')}
         </span>
         <span className="text-gray-400 font-mono text-[10px]">apprenant@cerclehub.cd</span>
       </button>
 
       <form onSubmit={handleSubmit} className="space-y-4">
         <div className="space-y-1">
-          <label className="text-[10px] font-bold text-gray-300 uppercase tracking-widest">Email professionnel</label>
+          <label className="text-[10px] font-bold text-gray-300 uppercase tracking-widest">{tr('auth.emailLabel')}</label>
           <div className="relative flex items-center">
             <Mail className="absolute left-3.5 text-gray-400" size={16} />
             <input 
@@ -129,7 +115,7 @@ const AuthScreen: React.FC<AuthScreenProps> = ({ onLogin, onBack }) => {
               required
               value={loginEmail}
               onChange={(e) => setLoginEmail(e.target.value)}
-              placeholder="votre.nom@entreprise.cd"
+              placeholder={t('votre.nom@entreprise.cd', 'your.name@company.cd')}
               className="w-full bg-[#122C34]/80 border border-white/15 rounded-xl py-3 pl-10 pr-4 text-xs text-white placeholder-gray-500 focus:outline-none focus:border-[#0A7A94]"
             />
           </div>
@@ -137,13 +123,13 @@ const AuthScreen: React.FC<AuthScreenProps> = ({ onLogin, onBack }) => {
 
         <div className="space-y-1">
           <div className="flex justify-between items-center">
-            <label className="text-[10px] font-bold text-gray-300 uppercase tracking-widest">Mot de passe</label>
+            <label className="text-[10px] font-bold text-gray-300 uppercase tracking-widest">{tr('auth.passwordLabel')}</label>
             <button 
               type="button" 
               onClick={() => setMode('forgot')}
               className="text-[10px] text-[#0E98A8] hover:underline"
             >
-              Mot de passe oublié ?
+              {tr('auth.forgotPassword')}
             </button>
           </div>
           <div className="relative flex items-center">
@@ -174,20 +160,20 @@ const AuthScreen: React.FC<AuthScreenProps> = ({ onLogin, onBack }) => {
           {isLoading ? (
             <div className="w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin" />
           ) : (
-            'Se connecter'
+            tr('auth.signInBtn')
           )}
         </button>
       </form>
 
       <div className="text-center pt-2">
         <p className="text-[11px] text-gray-400">
-          Nouvel apprenant ?{' '}
+          {tr('auth.newLearner')}{' '}
           <button 
             type="button" 
             onClick={() => setMode('register')}
             className="text-[#0E98A8] font-bold hover:underline"
           >
-            Créer un compte
+            {tr('auth.createAccount')}
           </button>
         </p>
       </div>
@@ -205,10 +191,10 @@ const AuthScreen: React.FC<AuthScreenProps> = ({ onLogin, onBack }) => {
             </div>
             <div>
               <div className="flex items-center gap-1.5">
-                <span className="text-xs font-bold text-white tracking-wide">Installer l'Application</span>
+                <span className="text-xs font-bold text-white tracking-wide">{tr('auth.installBtnTitle')}</span>
                 <span className="text-[9px] font-extrabold uppercase px-1.5 py-0.2 bg-[#F26522] text-white rounded-md">PWA</span>
               </div>
-              <p className="text-[10px] text-gray-300">Sur votre mobile ou tablette (Android &amp; iOS)</p>
+              <p className="text-[10px] text-gray-300">{tr('auth.installBtnSub')}</p>
             </div>
           </div>
           <div className="w-7 h-7 rounded-lg bg-white/10 flex items-center justify-center text-gray-300 group-hover:text-white group-hover:bg-[#0A7A94] transition-colors">
@@ -222,13 +208,13 @@ const AuthScreen: React.FC<AuthScreenProps> = ({ onLogin, onBack }) => {
   const renderRegister = () => (
     <div className="w-full space-y-4 animate-in slide-in-from-right-4 duration-500">
       <div className="text-center space-y-1">
-        <h1 className="text-xl md:text-2xl font-black text-white uppercase tracking-tight leading-none">Inscription Apprenant</h1>
-        <p className="text-[11px] text-gray-300">Rejoignez l'écosystème Cercle Hub en RDC</p>
+        <h1 className="text-xl md:text-2xl font-black text-white uppercase tracking-tight leading-none">{tr('auth.registerTitle')}</h1>
+        <p className="text-[11px] text-gray-300">{tr('auth.registerSub')}</p>
       </div>
 
       <form onSubmit={handleSubmit} className="space-y-3">
         <div className="space-y-1">
-          <label className="text-[10px] font-bold text-gray-300 uppercase tracking-widest">Nom complet</label>
+          <label className="text-[10px] font-bold text-gray-300 uppercase tracking-widest">{tr('auth.fullName')}</label>
           <div className="relative flex items-center">
             <User className="absolute left-3.5 text-gray-400" size={16} />
             <input 
@@ -236,14 +222,14 @@ const AuthScreen: React.FC<AuthScreenProps> = ({ onLogin, onBack }) => {
               required
               value={registerData.name}
               onChange={(e) => setRegisterData({ ...registerData, name: e.target.value })}
-              placeholder="Ex : Jean-Marc Tshisekedi"
+              placeholder={t('Ex : Jean-Marc Tshisekedi', 'e.g. Jean-Marc Tshisekedi')}
               className="w-full bg-[#122C34]/80 border border-white/15 rounded-xl py-2.5 pl-10 pr-4 text-xs text-white placeholder-gray-500 focus:outline-none focus:border-[#0A7A94]"
             />
           </div>
         </div>
 
         <div className="space-y-1">
-          <label className="text-[10px] font-bold text-gray-300 uppercase tracking-widest">Email professionnel</label>
+          <label className="text-[10px] font-bold text-gray-300 uppercase tracking-widest">{tr('auth.emailLabel')}</label>
           <div className="relative flex items-center">
             <Mail className="absolute left-3.5 text-gray-400" size={16} />
             <input 
@@ -251,14 +237,14 @@ const AuthScreen: React.FC<AuthScreenProps> = ({ onLogin, onBack }) => {
               required
               value={registerData.email}
               onChange={(e) => setRegisterData({ ...registerData, email: e.target.value })}
-              placeholder="nom@domaine.cd"
+              placeholder={t('nom@domaine.cd', 'name@domain.cd')}
               className="w-full bg-[#122C34]/80 border border-white/15 rounded-xl py-2.5 pl-10 pr-4 text-xs text-white placeholder-gray-500 focus:outline-none focus:border-[#0A7A94]"
             />
           </div>
         </div>
 
         <div className="space-y-1">
-          <label className="text-[10px] font-bold text-gray-300 uppercase tracking-widest">Téléphone / WhatsApp</label>
+          <label className="text-[10px] font-bold text-gray-300 uppercase tracking-widest">{tr('auth.phone')}</label>
           <div className="relative flex items-center">
             <Phone className="absolute left-3.5 text-gray-400" size={16} />
             <input 
@@ -273,7 +259,7 @@ const AuthScreen: React.FC<AuthScreenProps> = ({ onLogin, onBack }) => {
         </div>
 
         <div className="space-y-1">
-          <label className="text-[10px] font-bold text-gray-300 uppercase tracking-widest">Mot de passe</label>
+          <label className="text-[10px] font-bold text-gray-300 uppercase tracking-widest">{tr('auth.passwordLabel')}</label>
           <div className="relative flex items-center">
             <Lock className="absolute left-3.5 text-gray-400" size={16} />
             <input 
@@ -303,13 +289,13 @@ const AuthScreen: React.FC<AuthScreenProps> = ({ onLogin, onBack }) => {
             className="mt-1 accent-[#F26522]"
           />
           <label htmlFor="termsCheck" className="text-[10px] text-gray-300 leading-tight">
-            J'accepte les{' '}
+            {tr('auth.acceptTerms')}{' '}
             <button type="button" onClick={() => setMode('terms')} className="text-[#0E98A8] underline">
-              Conditions d'utilisation
+              {tr('auth.termsLink')}
             </button>{' '}
-            et la{' '}
+            {tr('auth.and')}{' '}
             <button type="button" onClick={() => setMode('privacy')} className="text-[#0E98A8] underline">
-              Politique de confidentialité
+              {tr('auth.privacyLink')}
             </button>
             .
           </label>
@@ -323,20 +309,20 @@ const AuthScreen: React.FC<AuthScreenProps> = ({ onLogin, onBack }) => {
           {isLoading ? (
             <div className="w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin mx-auto" />
           ) : (
-            'Finaliser l\'inscription'
+            tr('auth.finishRegister')
           )}
         </button>
       </form>
 
       <div className="text-center pt-2">
         <p className="text-[11px] text-gray-400">
-          Vous avez déjà un compte ?{' '}
+          {tr('auth.alreadyAccount')}{' '}
           <button 
             type="button" 
             onClick={() => setMode('login')}
             className="text-[#0E98A8] font-bold hover:underline"
           >
-            Se connecter
+            {tr('auth.signInBtn')}
           </button>
         </p>
       </div>
@@ -346,19 +332,19 @@ const AuthScreen: React.FC<AuthScreenProps> = ({ onLogin, onBack }) => {
   const renderForgot = () => (
     <div className="w-full space-y-4 animate-in slide-in-from-right-4 duration-500">
       <div className="text-center space-y-1">
-        <h1 className="text-xl md:text-2xl font-black text-white uppercase tracking-tight leading-none">Réinitialisation</h1>
-        <p className="text-[11px] text-gray-300">Recevez un lien de réinitialisation par email</p>
+        <h1 className="text-xl md:text-2xl font-black text-white uppercase tracking-tight leading-none">{tr('auth.resetTitle')}</h1>
+        <p className="text-[11px] text-gray-300">{tr('auth.resetSub')}</p>
       </div>
 
       <form onSubmit={(e) => { e.preventDefault(); setMode('login'); }} className="space-y-4">
         <div className="space-y-1">
-          <label className="text-[10px] font-bold text-gray-300 uppercase tracking-widest">Votre email</label>
+          <label className="text-[10px] font-bold text-gray-300 uppercase tracking-widest">{t('Votre email', 'Your email')}</label>
           <div className="relative flex items-center">
             <Mail className="absolute left-3.5 text-gray-400" size={16} />
             <input 
               type="email" 
               required
-              placeholder="nom@domaine.cd"
+              placeholder={t('nom@domaine.cd', 'name@domain.cd')}
               className="w-full bg-[#122C34]/80 border border-white/15 rounded-xl py-3 pl-10 pr-4 text-xs text-white placeholder-gray-500 focus:outline-none focus:border-[#0A7A94]"
             />
           </div>
@@ -368,7 +354,7 @@ const AuthScreen: React.FC<AuthScreenProps> = ({ onLogin, onBack }) => {
           type="submit" 
           className="w-full bg-[#F26522] hover:bg-[#EE591D] text-white font-bold py-3.5 rounded-xl uppercase tracking-widest text-xs transition-all shadow-md cursor-pointer"
         >
-          Envoyer le lien
+          {tr('auth.sendLink')}
         </button>
       </form>
 
@@ -378,7 +364,7 @@ const AuthScreen: React.FC<AuthScreenProps> = ({ onLogin, onBack }) => {
           onClick={() => setMode('login')}
           className="text-[11px] text-gray-300 hover:text-white"
         >
-          ← Retour à la connexion
+          {tr('auth.backToLogin')}
         </button>
       </div>
     </div>
@@ -386,34 +372,34 @@ const AuthScreen: React.FC<AuthScreenProps> = ({ onLogin, onBack }) => {
 
   const renderTerms = () => (
     <div className="h-full flex flex-col justify-between text-xs space-y-4 text-gray-300">
-      <h2 className="text-base font-bold text-white uppercase border-b border-white/10 pb-2">Conditions Générales d'Utilisation</h2>
+      <h2 className="text-base font-bold text-white uppercase border-b border-white/10 pb-2">{t("Conditions Générales d'Utilisation", 'Terms of Use')}</h2>
       <div className="flex-1 overflow-y-auto space-y-3 pr-2 text-justify">
-        <p>L'utilisation de la plateforme Cercle Hub par Amanitech implique l'adhésion pleine et entière aux présentes conditions régies par le droit de la République Démocratique du Congo.</p>
-        <p>Les identifiants sont strictement personnels. Tout partage d'accès non autorisé est prohibé.</p>
+        <p>{t("L'utilisation de la plateforme Cercle Hub par Amanitech implique l'adhésion pleine et entière aux présentes conditions régies par le droit de la République Démocratique du Congo.", 'Using the Cercle Hub platform by Amanitech implies full acceptance of these terms governed by the laws of the Democratic Republic of the Congo.')}</p>
+        <p>{t("Les identifiants sont strictement personnels. Tout partage d'accès non autorisé est prohibé.", 'Credentials are strictly personal. Any unauthorized access sharing is prohibited.')}</p>
       </div>
       <button 
         type="button" 
         onClick={() => setMode('register')} 
         className="w-full py-2.5 bg-white/10 hover:bg-white/20 text-white font-bold rounded-xl"
       >
-        Fermer et retourner
+        {t('Fermer et retourner', 'Close and return')}
       </button>
     </div>
   );
 
   const renderPrivacy = () => (
     <div className="h-full flex flex-col justify-between text-xs space-y-4 text-gray-300">
-      <h2 className="text-base font-bold text-white uppercase border-b border-white/10 pb-2">Politique de Confidentialité</h2>
+      <h2 className="text-base font-bold text-white uppercase border-b border-white/10 pb-2">{t('Politique de Confidentialité', 'Privacy Policy')}</h2>
       <div className="flex-1 overflow-y-auto space-y-3 pr-2 text-justify">
-        <p>Amanitech veille à la stricte protection des données personnelles de ses apprenants en conformité avec les réglementations en vigueur.</p>
-        <p>Vos informations servent à la gestion de vos certificats et à l'accès aux cours.</p>
+        <p>{t('Amanitech veille à la stricte protection des données personnelles de ses apprenants en conformité avec les réglementations en vigueur.', 'Amanitech ensures strict protection of learner personal data in compliance with applicable regulations.')}</p>
+        <p>{t("Vos informations servent à la gestion de vos certificats et à l'accès aux cours.", 'Your information is used solely for managing your certificates and course access.')}</p>
       </div>
       <button 
         type="button" 
         onClick={() => setMode('register')} 
         className="w-full py-2.5 bg-white/10 hover:bg-white/20 text-white font-bold rounded-xl"
       >
-        Fermer et retourner
+        {t('Fermer et retourner', 'Close and return')}
       </button>
     </div>
   );
@@ -429,7 +415,7 @@ const AuthScreen: React.FC<AuthScreenProps> = ({ onLogin, onBack }) => {
           onClick={onBack}
           className="absolute top-6 left-6 z-50 flex items-center gap-2 px-4 py-2 bg-white/10 hover:bg-white/20 backdrop-blur-md border border-white/10 rounded-full text-white text-xs font-bold uppercase tracking-wider transition-all"
         >
-          <Home size={14} /> Accueil
+          <Home size={14} /> {tr('auth.backHome')}
         </button>
       )}
 

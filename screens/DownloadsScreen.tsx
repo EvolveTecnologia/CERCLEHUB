@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Download, Settings, Trash2, FileText, CheckCircle, AlertCircle, Loader2 } from 'lucide-react';
 import { COURSES } from '../constants';
 import { Material } from '../types';
+import { useLanguage } from '../contexts/LanguageContext';
 
 interface DownloadsScreenProps {
   downloadedIds: string[];
@@ -10,6 +11,7 @@ interface DownloadsScreenProps {
 }
 
 const DownloadsScreen: React.FC<DownloadsScreenProps> = ({ downloadedIds, onRemoveDownload, onMaterialClick }) => {
+  const { t } = useLanguage();
   const [deleteId, setDeleteId] = useState<string | null>(null);
   const [isDeleting, setIsDeleting] = useState(false);
 
@@ -39,17 +41,23 @@ const DownloadsScreen: React.FC<DownloadsScreenProps> = ({ downloadedIds, onRemo
       {/* Header */}
       <div className="flex justify-between items-end mb-10 border-b border-white/10 pb-6">
         <div>
-          <h1 className="text-2xl md:text-4xl font-black uppercase tracking-tight mb-2">Téléchargements Hors-Ligne</h1>
-          <p className="text-xs md:text-sm text-gray-300">Accédez à vos livrets et supports d'étude sans connexion internet.</p>
+          <h1 className="text-2xl md:text-4xl font-black uppercase tracking-tight mb-2">
+            {t('Téléchargements Hors-Ligne', 'Offline Downloads')}
+          </h1>
+          <p className="text-xs md:text-sm text-gray-300">
+            {t("Accédez à vos livrets et supports d'étude sans connexion internet.", 'Access your booklets and study guides without an internet connection.')}
+          </p>
         </div>
         <div className="flex items-center gap-4">
           <div className="hidden md:flex flex-col items-end mr-4">
-            <div className="text-[10px] font-bold text-gray-400 uppercase tracking-wider mb-1">Espace utilisé</div>
+            <div className="text-[10px] font-bold text-gray-400 uppercase tracking-wider mb-1">
+              {t('Espace utilisé', 'Storage used')}
+            </div>
             <div className="flex items-center gap-2">
               <div className="w-28 h-1.5 bg-gray-700 rounded-full overflow-hidden">
                 <div className="h-full bg-[#0A7A94] w-[18%]" />
               </div>
-              <span className="text-xs font-bold text-white">420 Mo / 32 Go</span>
+              <span className="text-xs font-bold text-white">420 {t('Mo', 'MB')} / 32 {t('Go', 'GB')}</span>
             </div>
           </div>
           <button className="p-3 bg-white/5 hover:bg-white/10 rounded-full text-white transition-colors border border-white/10 cursor-pointer">
@@ -62,7 +70,7 @@ const DownloadsScreen: React.FC<DownloadsScreenProps> = ({ downloadedIds, onRemo
         {downloadedMaterials.length > 0 ? (
           <div>
             <h3 className="text-xs font-bold text-gray-400 uppercase tracking-wider mb-6">
-              Documents disponibles hors-ligne ({downloadedMaterials.length})
+              {t('Documents disponibles hors-ligne', 'Documents available offline')} ({downloadedMaterials.length})
             </h3>
             
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
@@ -93,7 +101,7 @@ const DownloadsScreen: React.FC<DownloadsScreenProps> = ({ downloadedIds, onRemo
                   </div>
 
                   <div className="flex items-center gap-1.5 text-[10px] text-emerald-400 font-bold uppercase tracking-wider pt-3 border-t border-white/10">
-                    <CheckCircle size={13} /> Disponible hors-ligne
+                    <CheckCircle size={13} /> {t('Disponible hors-ligne', 'Available offline')}
                   </div>
                 </div>
               ))}
@@ -104,9 +112,14 @@ const DownloadsScreen: React.FC<DownloadsScreenProps> = ({ downloadedIds, onRemo
             <div className="w-24 h-24 bg-white/5 rounded-3xl flex items-center justify-center mb-6 border border-white/10">
               <Download size={36} className="text-gray-400" />
             </div>
-            <h3 className="text-lg font-bold text-white mb-2 uppercase tracking-wide">Votre espace hors-ligne est vide</h3>
+            <h3 className="text-lg font-bold text-white mb-2 uppercase tracking-wide">
+              {t('Votre espace hors-ligne est vide', 'Your offline space is empty')}
+            </h3>
             <p className="text-xs text-gray-300 max-w-sm leading-relaxed mb-6">
-              Téléchargez les supports de cours depuis la fiche de chaque formation pour réviser où que vous soyez en République Démocratique du Congo, même en zone à faible connectivité.
+              {t(
+                'Téléchargez les supports de cours depuis la fiche de chaque formation pour réviser où que vous soyez en République Démocratique du Congo, même en zone à faible connectivité.',
+                'Download course materials from each training page to study anywhere in the DRC, even in low-connectivity areas.'
+              )}
             </p>
           </div>
         )}
@@ -120,9 +133,9 @@ const DownloadsScreen: React.FC<DownloadsScreenProps> = ({ downloadedIds, onRemo
               <AlertCircle size={32} />
             </div>
             <div className="space-y-1">
-              <h3 className="text-base font-bold text-white uppercase">Supprimer ce document ?</h3>
+              <h3 className="text-base font-bold text-white uppercase">{t('Supprimer ce document ?', 'Delete this document?')}</h3>
               <p className="text-xs text-gray-300 leading-relaxed">
-                Le fichier sera effacé de votre stockage local hors-ligne.
+                {t('Le fichier sera effacé de votre stockage local hors-ligne.', 'The file will be removed from your local offline storage.')}
               </p>
             </div>
             <div className="flex flex-col gap-2.5 pt-2">
@@ -131,14 +144,14 @@ const DownloadsScreen: React.FC<DownloadsScreenProps> = ({ downloadedIds, onRemo
                 disabled={isDeleting}
                 className="w-full py-3.5 bg-red-600 hover:bg-red-500 text-white rounded-xl font-bold text-xs uppercase tracking-wider transition-all flex items-center justify-center gap-2 cursor-pointer"
               >
-                {isDeleting ? <Loader2 size={16} className="animate-spin" /> : 'CONFIRMER LA SUPPRESSION'}
+                {isDeleting ? <Loader2 size={16} className="animate-spin" /> : t('CONFIRMER LA SUPPRESSION', 'CONFIRM DELETE')}
               </button>
               <button 
                 onClick={() => setDeleteId(null)}
                 disabled={isDeleting}
                 className="w-full py-3.5 bg-white/10 hover:bg-white/15 text-white rounded-xl font-bold text-xs uppercase tracking-wider transition-all cursor-pointer"
               >
-                ANNULER
+                {t('ANNULER', 'CANCEL')}
               </button>
             </div>
           </div>

@@ -3,12 +3,14 @@ import { Search, History, TrendingUp, X } from 'lucide-react';
 import { Category } from '../types';
 import { COURSES } from '../constants';
 import CourseCard from '../components/CourseCard';
+import { useLanguage } from '../contexts/LanguageContext';
 
 interface SearchScreenProps {
   onCourseClick: (id: string) => void;
 }
 
 const SearchScreen: React.FC<SearchScreenProps> = ({ onCourseClick }) => {
+  const { t } = useLanguage();
   const [query, setQuery] = useState('');
   
   const categories = Object.values(Category);
@@ -24,10 +26,10 @@ const SearchScreen: React.FC<SearchScreenProps> = ({ onCourseClick }) => {
   }, [query]);
 
   const trending = [
-    'Gestion de Projet Agile',
-    'Intelligence Artificielle & Outils',
-    'Leadership & Entrepreneuriat en RDC',
-    'Anglais des Affaires Internationales'
+    t('Gestion de Projet Agile', 'Agile Project Management'),
+    t('Intelligence Artificielle & Outils', 'Artificial Intelligence & Tools'),
+    t('Leadership & Entrepreneuriat en RDC', 'Leadership & Entrepreneurship in DRC'),
+    t('Anglais des Affaires Internationales', 'International Business English')
   ];
 
   return (
@@ -40,7 +42,7 @@ const SearchScreen: React.FC<SearchScreenProps> = ({ onCourseClick }) => {
           <Search className="absolute left-6 top-1/2 -translate-y-1/2 text-gray-400 group-focus-within:text-[#0E98A8] transition-colors" size={24} />
           <input 
             type="text" 
-            placeholder="Que souhaitez-vous apprendre aujourd'hui ?"
+            placeholder={t("Que souhaitez-vous apprendre aujourd'hui ?", 'What would you like to learn today?')}
             className="w-full bg-[#1A2B32] text-white py-4 md:py-5 pl-16 pr-14 rounded-2xl font-medium placeholder-gray-400 outline-none border border-[#0A7A94]/30 focus:border-[#0E98A8] transition-all text-base md:text-lg shadow-xl relative z-10"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
@@ -63,7 +65,7 @@ const SearchScreen: React.FC<SearchScreenProps> = ({ onCourseClick }) => {
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-10">
             <section>
               <h2 className="text-xs font-bold text-gray-400 uppercase tracking-[0.2em] mb-4 flex items-center gap-2">
-                <History size={16} className="text-[#0E98A8]" /> Recherches Fréquentes
+                <History size={16} className="text-[#0E98A8]" /> {t('Recherches Fréquentes', 'Frequent Searches')}
               </h2>
               <div className="flex flex-wrap gap-2.5">
                 {['durabilité', 'leadership', 'python', 'anglais', 'gestion', 'finance', 'agroalimentaire'].map(tag => (
@@ -80,7 +82,7 @@ const SearchScreen: React.FC<SearchScreenProps> = ({ onCourseClick }) => {
 
             <section>
               <h2 className="text-xs font-bold text-gray-400 uppercase tracking-[0.2em] mb-4 flex items-center gap-2">
-                <TrendingUp size={16} className="text-[#F26522]" /> Tendances en RDC
+                <TrendingUp size={16} className="text-[#F26522]" /> {t('Tendances en RDC', 'Trending in DRC')}
               </h2>
               <div className="space-y-2">
                 {trending.map((item, idx) => (
@@ -98,7 +100,7 @@ const SearchScreen: React.FC<SearchScreenProps> = ({ onCourseClick }) => {
           </div>
 
           <section>
-            <h2 className="text-xs font-bold text-gray-400 uppercase tracking-[0.2em] mb-4">Explorer par Catégorie</h2>
+            <h2 className="text-xs font-bold text-gray-400 uppercase tracking-[0.2em] mb-4">{t('Explorer par Catégorie', 'Explore by Category')}</h2>
             <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3">
               {categories.slice(0, 6).map(cat => (
                 <div 
@@ -117,7 +119,7 @@ const SearchScreen: React.FC<SearchScreenProps> = ({ onCourseClick }) => {
       ) : (
         <div className="animate-in fade-in duration-300 max-w-[1600px] mx-auto">
           <h2 className="text-gray-300 text-xs font-bold uppercase tracking-[0.2em] mb-8 border-b border-white/10 pb-3">
-            Résultats pour <span className="text-white font-black">"{query}"</span> ({filteredCourses.length})
+            {t('Résultats pour', 'Results for')} <span className="text-white font-black">"{query}"</span> ({filteredCourses.length})
           </h2>
           
           {filteredCourses.length > 0 ? (
@@ -133,13 +135,15 @@ const SearchScreen: React.FC<SearchScreenProps> = ({ onCourseClick }) => {
               <div className="w-16 h-16 bg-white/5 rounded-2xl flex items-center justify-center mb-4 text-[#0E98A8]">
                 <Search size={28} />
               </div>
-              <p className="text-lg font-bold text-white mb-1">Aucun résultat trouvé</p>
-              <p className="text-xs text-gray-400 max-w-sm">Essayez des termes plus généraux ou explorez les catégories thématiques.</p>
+              <p className="text-lg font-bold text-white mb-1">{t('Aucun résultat trouvé', 'No results found')}</p>
+              <p className="text-xs text-gray-400 max-w-sm">
+                {t('Essayez des termes plus généraux ou explorez les catégories thématiques.', 'Try broader keywords or explore course categories.')}
+              </p>
               <button 
                 onClick={() => setQuery('')}
                 className="mt-6 text-[#0E98A8] font-bold text-xs uppercase tracking-wider hover:text-white border border-[#0A7A94]/40 px-5 py-2.5 rounded-xl hover:bg-[#0A7A94]/20 transition-all cursor-pointer"
               >
-                Effacer la recherche
+                {t('Effacer la recherche', 'Clear Search')}
               </button>
             </div>
           )}

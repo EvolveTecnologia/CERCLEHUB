@@ -2,7 +2,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import { 
   CreditCard, ShieldCheck, HelpCircle, 
   LogOut, Settings, Award, ChevronLeft, 
-  ChevronRight, Camera, Upload, CheckCircle2 
+  ChevronRight, Camera, CheckCircle2, Smartphone, Download 
 } from 'lucide-react';
 import { UserProfile, Certificate } from '../types';
 
@@ -12,6 +12,9 @@ import LegalScreen from './profile/LegalScreen';
 import SupportScreen from './profile/SupportScreen';
 import SettingsScreen from './profile/SettingsScreen';
 import { CertificateViewerModal } from '../components/CertificateViewerModal';
+import { useLanguage } from '../contexts/LanguageContext';
+import { usePWAInstall } from '../components/usePWAInstall';
+import { PWAInstallModal } from '../components/PWAInstallModal';
 
 type SubViewType = 'account' | 'certs' | 'privacy' | 'support' | 'settings';
 
@@ -36,6 +39,10 @@ const DEFAULT_USER: UserProfile = {
 };
 
 export const ProfileScreen: React.FC<ProfileScreenProps> = ({ onLogout }) => {
+  const { tr, t } = useLanguage();
+  const pwa = usePWAInstall();
+  const [isInstallModalOpen, setIsInstallModalOpen] = useState(false);
+
   // Desktop defaults to 'account', mobile starts with null (showing menu list)
   const [activeSubView, setActiveSubView] = useState<SubViewType | null>(() => {
     if (typeof window !== 'undefined' && window.innerWidth >= 768) {
@@ -87,7 +94,7 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({ onLogout }) => {
       if (result) {
         const updated = { ...user, avatar: result };
         handleUserUpdate(updated);
-        showToast('Photo de profil mise à jour avec succès !');
+        showToast(t('Photo de profil mise à jour avec succès !', 'Profile photo updated successfully!'));
       }
     };
     reader.readAsDataURL(file);
@@ -105,11 +112,11 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({ onLogout }) => {
   }, [activeSubView]);
 
   const menuItems = [
-    { id: 'account' as SubViewType, label: 'Mon Compte', icon: CreditCard, subtitle: 'Données personnelles, sécurité et facturation' },
-    { id: 'certs' as SubViewType, label: 'Mes Certificats', icon: Award, subtitle: 'Attestations et diplômes numériques certifiés' },
-    { id: 'privacy' as SubViewType, label: 'Mentions Légales & Confidentialité', icon: ShieldCheck, subtitle: 'Protection des données et conformité RDC' },
-    { id: 'support' as SubViewType, label: 'Support & Assistance', icon: HelpCircle, subtitle: 'Tickets, chat direct et contact Kinshasa' },
-    { id: 'settings' as SubViewType, label: 'Paramètres de l\'Application', icon: Settings, subtitle: 'Qualité vidéo, notifications et stockage' },
+    { id: 'account' as SubViewType, label: tr('profile.account'), icon: CreditCard, subtitle: tr('profile.accountSub') },
+    { id: 'certs' as SubViewType, label: tr('profile.certs'), icon: Award, subtitle: tr('profile.certsSub') },
+    { id: 'privacy' as SubViewType, label: tr('profile.legal'), icon: ShieldCheck, subtitle: tr('profile.legalSub') },
+    { id: 'support' as SubViewType, label: tr('profile.support'), icon: HelpCircle, subtitle: tr('profile.supportSub') },
+    { id: 'settings' as SubViewType, label: tr('profile.settings'), icon: Settings, subtitle: tr('profile.settingsSub') },
   ];
 
   const renderActiveScreen = () => {
@@ -135,16 +142,16 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({ onLogout }) => {
       <button 
         onClick={onBack} 
         className="p-2 bg-white/5 rounded-full hover:bg-white/10 transition-colors cursor-pointer text-white"
-        aria-label="Retour au menu profil"
+        aria-label={t('Retour au menu profil', 'Back to profile menu')}
       >
         <ChevronLeft size={20} />
       </button>
-      <div className="min-w-0 flex-1">
+      <div className="min-w-0 flex-1 pr-10">
         <h2 className="text-xs sm:text-sm font-black text-white uppercase tracking-wider truncate">
           {title}
         </h2>
         <span className="text-[10px] text-[#0E98A8] font-semibold block truncate">
-          Espace Apprenant Cercle Hub
+          {t('Espace Apprenant Cercle Hub', 'Cercle Hub Learner Space')}
         </span>
       </div>
     </div>
@@ -171,11 +178,10 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({ onLogout }) => {
       />
 
       {/* ===================== MOBILE VIEW ===================== */}
-      {/* When activeSubView is selected on mobile, render the full subview */}
       {activeSubView !== null && (
         <div className="md:hidden fixed inset-0 bg-[#122C34] z-[60] flex flex-col overflow-hidden animate-in slide-in-from-right duration-200">
           <MobileHeader 
-            title={menuItems.find(i => i.id === activeSubView)?.label || 'Mon Compte'} 
+            title={menuItems.find(i => i.id === activeSubView)?.label || tr('profile.account')} 
             onBack={() => setActiveSubView(null)} 
           />
           <div className="flex-1 overflow-y-auto hide-scrollbar overscroll-contain">
@@ -204,7 +210,7 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({ onLogout }) => {
             <button
               onClick={() => headerFileInputRef.current?.click()}
               className="absolute bottom-0 right-0 bg-[#F26522] hover:bg-[#EE591D] p-1.5 rounded-full text-white shadow-md border-2 border-[#122C34] cursor-pointer transition-transform hover:scale-110 active:scale-95"
-              title="Changer la photo de profil"
+              title={t('Changer la photo de profil', 'Change profile photo')}
             >
               <Camera size={13} />
             </button>
@@ -214,10 +220,10 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({ onLogout }) => {
             {user.name}
           </h1>
           <p className="text-[11px] text-[#0E98A8] font-bold uppercase tracking-wider">
-            {user.plan}
+            {t(user.plan, 'Professional Subscription')}
           </p>
           <span className="inline-block mt-1.5 px-3 py-0.5 rounded-full bg-[#0A7A94]/20 border border-[#0A7A94]/30 text-[10px] font-semibold text-gray-300">
-            Niveau {user.level} • 3 Certifications
+            {tr('profile.level')} {user.level} • 4 {tr('profile.certsCount')}
           </span>
         </div>
 
@@ -266,15 +272,44 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({ onLogout }) => {
             );
           })}
 
+          {/* Install App Button placed BELOW menu cards and directly ABOVE Logout */}
+          <div className="pt-3 border-t border-white/10">
+            <button
+              type="button"
+              onClick={() => setIsInstallModalOpen(true)}
+              className="w-full py-3 px-3.5 bg-gradient-to-r from-[#0A7A94]/25 via-[#0E98A8]/15 to-[#F26522]/20 hover:from-[#0A7A94]/40 hover:to-[#F26522]/30 border border-[#0E98A8]/35 hover:border-[#F26522]/50 rounded-2xl flex items-center justify-between transition-all group shadow-md text-left cursor-pointer"
+            >
+              <div className="flex items-center gap-3 min-w-0">
+                <div className="w-9 h-9 rounded-xl bg-gradient-to-tr from-[#0A7A94] to-[#0E98A8] flex items-center justify-center text-white shrink-0 group-hover:scale-105 transition-transform shadow">
+                  <Smartphone size={17} />
+                </div>
+                <div className="min-w-0">
+                  <div className="flex items-center gap-1.5">
+                    <span className="text-xs font-bold text-white tracking-wide truncate">
+                      {tr('auth.installBtnTitle')}
+                    </span>
+                    <span className="text-[9px] font-extrabold uppercase px-1.5 py-0.2 bg-[#F26522] text-white rounded-md shrink-0">
+                      PWA
+                    </span>
+                  </div>
+                  <p className="text-[10px] text-gray-300 truncate">{tr('auth.installBtnSub')}</p>
+                </div>
+              </div>
+              <div className="w-7 h-7 rounded-lg bg-white/10 flex items-center justify-center text-gray-300 group-hover:text-white group-hover:bg-[#0A7A94] transition-colors shrink-0">
+                <Download size={14} />
+              </div>
+            </button>
+          </div>
+
           {/* Logout Button */}
           <button 
             onClick={() => setShowLogoutConfirm(true)}
-            className="w-full flex items-center gap-3.5 p-3.5 mt-4 text-red-400 hover:bg-red-500/10 rounded-2xl transition-all border border-transparent hover:border-red-500/20 group cursor-pointer"
+            className="w-full flex items-center gap-3.5 p-3.5 mt-2 text-red-400 hover:bg-red-500/10 rounded-2xl transition-all border border-transparent hover:border-red-500/20 group cursor-pointer"
           >
             <div className="p-2.5 bg-red-500/10 rounded-xl group-hover:bg-red-500/20 text-red-400 shrink-0">
               <LogOut size={18} />
             </div>
-            <span className="text-xs font-bold uppercase tracking-wider">Se Déconnecter</span>
+            <span className="text-xs font-bold uppercase tracking-wider">{tr('profile.logout')}</span>
           </button>
         </div>
       </div>
@@ -293,6 +328,17 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({ onLogout }) => {
         onClose={() => setSelectedCert(null)}
       />
 
+      {/* PWA Install Modal (Android & iOS automatic installation) */}
+      <PWAInstallModal
+        isOpen={isInstallModalOpen}
+        onClose={() => setIsInstallModalOpen(false)}
+        isInstallable={pwa.isInstallable}
+        isInstalled={pwa.isInstalled}
+        isIOS={pwa.isIOS}
+        isAndroid={pwa.isAndroid}
+        onInstall={pwa.install}
+      />
+
       {/* Logout Confirmation Modal */}
       {showLogoutConfirm && (
         <div className="fixed inset-0 z-[140] flex items-center justify-center p-6 bg-black/80 backdrop-blur-md animate-in fade-in duration-200">
@@ -301,9 +347,9 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({ onLogout }) => {
               <LogOut size={26} />
             </div>
             <div className="space-y-1">
-              <h3 className="text-base font-bold uppercase tracking-tight">Fermer la session ?</h3>
+              <h3 className="text-base font-bold uppercase tracking-tight">{tr('profile.logoutTitle')}</h3>
               <p className="text-xs text-gray-300 leading-relaxed">
-                Vous devrez vous reconnecter pour accéder à vos cours, certificats et téléchargements.
+                {tr('profile.logoutDesc')}
               </p>
             </div>
             <div className="flex flex-col gap-2.5 pt-2">
@@ -311,13 +357,13 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({ onLogout }) => {
                 onClick={() => { setShowLogoutConfirm(false); onLogout(); }}
                 className="w-full py-3.5 bg-red-600 hover:bg-red-500 text-white rounded-xl font-bold text-xs uppercase tracking-wider shadow-lg transition-all cursor-pointer"
               >
-                CONFIRMER LA DÉCONNEXION
+                {tr('profile.confirmLogout')}
               </button>
               <button 
                 onClick={() => setShowLogoutConfirm(false)}
                 className="w-full py-3.5 bg-white/10 hover:bg-white/15 text-white rounded-xl font-bold text-xs uppercase tracking-wider transition-all cursor-pointer"
               >
-                ANNULER
+                {tr('profile.cancel')}
               </button>
             </div>
           </div>

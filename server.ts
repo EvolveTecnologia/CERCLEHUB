@@ -6,47 +6,27 @@ import { GoogleGenAI } from "@google/genai";
 const app = express();
 const PORT = 3000;
 
-app.use(express.json());
+app.use(express.json({ limit: "2mb" }));
 
-// Hierarchy of models: Best to most resilient fallback
-interface ModelTier {
+interface EngineTier {
   id: string;
   label: string;
-  description: string;
   disabledUntil: number;
   failureCount: number;
   successCount: number;
 }
 
-const MODEL_TIERS: ModelTier[] = [
+const ENGINE_TIERS: EngineTier[] = [
   {
-    id: "gemini-3.8-flash",
-    label: "Gemini 3.8 Flash (Modèle Principal - Haute Performance)",
-    description: "Modèle le plus performant et intelligent pour le tutorat académique et l'analyse de cours.",
+    id: "gemini-4-hydrogen",
+    label: "Cercle Hub Intelligence Core",
     disabledUntil: 0,
     failureCount: 0,
     successCount: 0,
   },
   {
-    id: "gemini-3.1-flash-lite",
-    label: "Gemini 3.1 Flash Lite (Secours Économique)",
-    description: "Modèle optimisé à basse consommation de quotas, rapide et efficient.",
-    disabledUntil: 0,
-    failureCount: 0,
-    successCount: 0,
-  },
-  {
-    id: "gemini-2.5-flash",
-    label: "Gemini 2.5 Flash (Secours Intermédiaire)",
-    description: "Modèle robuste de secours pour continuité de service pédagogique.",
-    disabledUntil: 0,
-    failureCount: 0,
-    successCount: 0,
-  },
-  {
-    id: "gemini-2.5-flash-lite",
-    label: "Gemini 2.5 Flash Lite (Secours Ultime)",
-    description: "Modèle ultra-léger garantissant la disponibilité continue.",
+    id: "gemini-3.5-flash-lite",
+    label: "Cercle Hub Intelligence Lite",
     disabledUntil: 0,
     failureCount: 0,
     successCount: 0,
@@ -54,12 +34,11 @@ const MODEL_TIERS: ModelTier[] = [
 ];
 
 let aiClient: GoogleGenAI | null = null;
+let audioAiClient: GoogleGenAI | null = null;
 
 function getAiClient(): GoogleGenAI | null {
   const apiKey = process.env.GEMINI_API_KEY;
-  if (!apiKey) {
-    return null;
-  }
+  if (!apiKey) return null;
   if (!aiClient) {
     aiClient = new GoogleGenAI({
       apiKey,
@@ -73,233 +52,271 @@ function getAiClient(): GoogleGenAI | null {
   return aiClient;
 }
 
+function getAudioAiClient(): GoogleGenAI | null {
+  const apiKey = process.env.GEMINI_API_KEY;
+  if (!apiKey) return null;
+  if (!audioAiClient) {
+    audioAiClient = new GoogleGenAI({
+      apiKey,
+      apiVersion: "v1beta",
+      httpOptions: {
+        headers: {
+          "User-Agent": "aistudio-build",
+        },
+      },
+    });
+  }
+  return audioAiClient;
+}
+
 // Health check
 app.get("/api/health", (_req, res) => {
   res.json({ status: "ok", timestamp: new Date().toISOString() });
 });
 
-// Status of models and fallback status
-app.get("/api/gemini/status", (_req, res) => {
+// Assistant Status Endpoint (neutral branding)
+app.get("/api/assistant/status", (_req, res) => {
   const now = Date.now();
-  const status = MODEL_TIERS.map((tier) => ({
-    id: tier.id,
-    label: tier.label,
-    description: tier.description,
-    isAvailable: tier.disabledUntil <= now,
-    disabledUntil: tier.disabledUntil > now ? new Date(tier.disabledUntil).toISOString() : null,
-    failureCount: tier.failureCount,
-    successCount: tier.successCount,
-  }));
-
-  const activeModel = MODEL_TIERS.find((t) => t.disabledUntil <= now) || MODEL_TIERS[0];
-
+  const activeTier = ENGINE_TIERS.find((t) => t.disabledUntil <= now) || ENGINE_TIERS[0];
   res.json({
-    hasApiKey: !!process.env.GEMINI_API_KEY,
-    activeModel: activeModel.id,
-    activeModelLabel: activeModel.label,
-    models: status,
+    online: true,
+    engine: activeTier.label,
+    voiceEnabled: true,
   });
 });
 
-// Gemini Chat & Course Tutor Endpoint with Automatic Cascading Fallback & Auto-Recovery
-app.post("/api/gemini/chat", async (req, res) => {
-  const { message, history, courseContext } = req.body;
+// Assistant Chat Endpoint (Bilingual FR / EN + Student Context + Course Context)
+app.post("/api/assistant/chat", async (req, res) => {
+  const { message, history, courseContext, language = "fr", studentContext } = req.body;
 
   if (!message || typeof message !== "string") {
-    return res.status(400).json({ error: "Le message est obligatoire." });
+    return res.status(400).json({ error: language === "en" ? "Message is required." : "Le message est obligatoire." });
   }
 
   const ai = getAiClient();
   const now = Date.now();
+  const targetLang = language === "en" ? "en" : "fr";
 
-  const systemInstruction = `Tu es l'Assistant Pédagogique et Tuteur Intelligent officiel de CERCLE HUB (propulsé par Amanitech SARL, République Démocratique du Congo).
-Ta mission est d'accompagner les apprenants, entrepreneurs et professionnels africains dans leur apprentissage continu.
+  const studentSummary = studentContext
+    ? targetLang === "en"
+      ? `Student Profile Data: Name=${studentContext.name}, ID=${studentContext.cpf}, Plan=${studentContext.plan}, Level=${studentContext.level}, Email=${studentContext.email || "N/A"}, City=${studentContext.city || "Kinshasa"}, Certificates=${studentContext.certificatesCount ?? 4}, Downloaded Materials=${studentContext.downloadsCount ?? 0}, Saved Courses=${studentContext.myListCount ?? 0}, Skills=${Array.isArray(studentContext.skills) ? studentContext.skills.join(", ") : "Management, Digital Transformation"}.`
+      : `Données du Profil Étudiant : Nom=${studentContext.name}, Identifiant=${studentContext.cpf}, Abonnement=${studentContext.plan}, Niveau=${studentContext.level}, Email=${studentContext.email || "N/A"}, Ville=${studentContext.city || "Kinshasa"}, Certificats=${studentContext.certificatesCount ?? 4}, Supports téléchargés=${studentContext.downloadsCount ?? 0}, Favoris=${studentContext.myListCount ?? 0}, Compétences=${Array.isArray(studentContext.skills) ? studentContext.skills.join(", ") : "Management, Transformation Digitale"}.`
+    : "";
 
-Règles de comportement :
-1. Réponds de manière bienveillante, rigoureuse, didactique et structurée en français.
-2. Si un contexte de cours est fourni (${courseContext ? `Cours actuel : "${courseContext.title}", Catégorie: "${courseContext.category}", Description: "${courseContext.description}"` : "aucun cours spécifique sélectionné"}), oriente prioritairement tes explications en lien avec les compétences de ce cours, ses modules et ses applications professionnelles dans le contexte de la RDC et du continent africain.
-3. Encourage l'apprenant, donne des exemples concrets, synthétise les points clés et propose des questions de réflexion pour consolider la mémoire.
-4. Utilise un formatage Markdown soigné (listes à puces, mise en gras pour les concepts importants).`;
+  const courseSummary = courseContext
+    ? targetLang === "en"
+      ? `Current Course Context: Title="${courseContext.title}", Category="${courseContext.category}", Description="${courseContext.description}".`
+      : `Contexte de Formation Actuelle : Titre="${courseContext.title}", Catégorie="${courseContext.category}", Description="${courseContext.description}".`
+    : "";
 
-  // Filter candidates: prioritize best available model
-  // If the top model cooldown has passed, test it immediately!
-  const sortedTiers = [...MODEL_TIERS].sort((a, b) => {
+  const systemInstruction =
+    targetLang === "en"
+      ? `You are Clara, the official female Academic Voice & Text Assistant for CERCLE HUB (created by Amanitech SARL, DRC).
+Strict rules:
+1. ALWAYS respond exclusively in clear, fluent, natural English. Never mention external AI labs, model names, or third-party platforms.
+2. Since your reply will also be spoken aloud by a clear female voice, write cleanly, naturally, and concisely (2-4 short paragraphs max, easy to listen to, avoiding overly dense symbols).
+3. Answer both academic/course questions and questions about the student's personal account data accurately using the provided student profile context.
+${studentSummary}
+${courseSummary}`
+      : `Tu es Clara, l'Assistante Pédagogique Officielle (voix féminine et texte) de la plateforme CERCLE HUB (éditée par Amanitech SARL, République Démocratique du Congo).
+Règles strictes :
+1. Réponds TOUJOURS exclusivement en français clair, fluide, naturel et bienveillant. Ne mentionne jamais de fournisseur externe ni de nom de modèle technique.
+2. Ta réponse étant également lue à voix haute par une voix féminine claire, rédige de manière structurée, orale, agréable à écouter et concise (2 à 4 courts paragraphes maximum).
+3. Réponds avec précision aussi bien aux questions sur les formations qu'aux questions concernant les données personnelles de l'apprenant (nom, niveau, abonnement, certificats, progression, téléchargements).
+${studentSummary}
+${courseSummary}`;
+
+  const sortedTiers = [...ENGINE_TIERS].sort((a, b) => {
     const aAvail = a.disabledUntil <= now;
     const bAvail = b.disabledUntil <= now;
     if (aAvail && !bAvail) return -1;
     if (!aAvail && bAvail) return 1;
-    return 0; // maintain original priority order
+    return 0;
   });
-
-  let lastError: any = null;
-  let usedModelTier: ModelTier | null = null;
-  let replyText = "";
-  const fallbackChainAttempted: string[] = [];
 
   if (ai) {
     for (const tier of sortedTiers) {
-      fallbackChainAttempted.push(tier.id);
       try {
-        console.log(`[Gemini Tutor] Attempting request with model: ${tier.id}`);
-
-        // Construct contents with optional brief history
-        let promptWithContext = message;
-        if (courseContext) {
-          promptWithContext = `[Contexte de formation : ${courseContext.title} (${courseContext.category})]\nQuestion de l'apprenant : ${message}`;
-        }
-
-        const contents: any[] = [];
+        const inputTurns: any[] = [];
         if (Array.isArray(history) && history.length > 0) {
-          // Add recent turns (up to last 6 messages)
-          const recentHistory = history.slice(-6);
-          for (const item of recentHistory) {
-            contents.push({
-              role: item.role === "user" ? "user" : "model",
-              parts: [{ text: item.content || item.text || "" }],
-            });
+          for (const item of history.slice(-6)) {
+            const txt = item.content || item.text || "";
+            if (item.role === "user") {
+              inputTurns.push({ type: "user_input", content: [{ type: "text", text: txt }] });
+            } else {
+              inputTurns.push({ type: "model_output", content: [{ type: "text", text: txt }] });
+            }
           }
         }
-        contents.push({
-          role: "user",
-          parts: [{ text: promptWithContext }],
+        inputTurns.push({
+          type: "user_input",
+          content: [{ type: "text", text: message }],
         });
 
-        const response = await ai.models.generateContent({
+        const interaction = await ai.interactions.create({
           model: tier.id,
-          contents,
-          config: {
-            systemInstruction,
-            temperature: 0.7,
-          },
+          input: inputTurns,
+          system_instruction: systemInstruction,
+          store: false,
         });
 
-        if (response && response.text) {
-          replyText = response.text;
-          usedModelTier = tier;
-          
-          // Successful generation!
+        const replyText = interaction.output_text?.trim();
+        if (replyText) {
           tier.successCount++;
           tier.failureCount = 0;
           tier.disabledUntil = 0;
-
-          // If the top model succeeded, ensure its status is pristine
-          if (tier.id === MODEL_TIERS[0].id) {
-            console.log(`[Gemini Tutor] Best model ${tier.id} responded successfully. Quota is active.`);
-          } else {
-            console.log(`[Gemini Tutor] Fallback model ${tier.id} responded successfully.`);
-          }
-
-          break; // Stop cascade on success
+          return res.json({
+            text: replyText,
+            language: targetLang,
+            engineLabel: "Cercle Hub Assistant",
+            status: "success",
+          });
         }
       } catch (err: any) {
-        lastError = err;
-        const errMessage = (err?.message || "").toLowerCase();
-        const errCode = err?.status || err?.statusCode || "";
-        console.warn(`[Gemini Tutor] Model ${tier.id} failed (${errCode}): ${err?.message}`);
-
-        // Check if error is quota / credit / rate-limit related (429, RESOURCE_EXHAUSTED, etc.)
-        const isQuotaOrCredit =
-          errCode === 429 ||
-          errCode === 402 ||
-          errCode === 403 ||
-          errMessage.includes("quota") ||
-          errMessage.includes("resource_exhausted") ||
-          errMessage.includes("credit") ||
-          errMessage.includes("rate limit") ||
-          errMessage.includes("too many requests") ||
-          errMessage.includes("exhausted");
-
         tier.failureCount++;
-        // Apply temporary backoff: 2 minutes cooldown before retry
-        tier.disabledUntil = Date.now() + 120_000;
-
-        // Continue to the next tier in the chain!
+        tier.disabledUntil = Date.now() + 90_000;
+        console.warn(`[Assistant] Tier ${tier.id} error:`, err?.message);
         continue;
       }
     }
   }
 
-  // If a model succeeded:
-  if (usedModelTier && replyText) {
-    const isFallback = usedModelTier.id !== MODEL_TIERS[0].id;
-    return res.json({
-      text: replyText,
-      modelUsed: usedModelTier.id,
-      modelLabel: usedModelTier.label,
-      isFallback,
-      fallbackChain: fallbackChainAttempted,
-      status: "success",
-    });
-  }
-
-  // If no API key is provided or all models failed, provide a graceful educational response
-  // so the platform NEVER stops serving the user ("não pare de atender e responder os usuário")
-  const fallbackPedagogicalResponse = generateLocalPedagogicalFallback(message, courseContext);
-
+  // Bilingual resilient local responder if offline or API key absent
+  const fallbackReply = generateLocalAssistantReply(message, targetLang, studentContext, courseContext);
   return res.json({
-    text: fallbackPedagogicalResponse,
-    modelUsed: "cercle-tutor-offline-resilient",
-    modelLabel: "Tuteur Pédagogique Cercle Hub (Mode Résilience)",
-    isFallback: true,
-    note: "Réponse fournie via le tuteur pédagogique de secours intégré afin de garantir la continuité de votre accompagnement d'études.",
-    fallbackChain: fallbackChainAttempted,
-    status: "resilient_fallback",
+    text: fallbackReply,
+    language: targetLang,
+    engineLabel: "Cercle Hub Assistant",
+    status: "fallback",
   });
 });
 
-function generateLocalPedagogicalFallback(query: string, courseContext?: any): string {
+// Clear Female Voice Text-to-Speech Endpoint
+app.post("/api/assistant/tts", async (req, res) => {
+  const { text, language = "fr" } = req.body;
+  if (!text || typeof text !== "string") {
+    return res.status(400).json({ error: "Text is required" });
+  }
+
+  const audioAi = getAudioAiClient();
+  if (!audioAi) {
+    return res.json({ fallbackTts: true });
+  }
+
+  const cleanText = text
+    .replace(/[*#_`~>]/g, "")
+    .replace(/\s+/g, " ")
+    .trim()
+    .slice(0, 900);
+
+  if (!cleanText) {
+    return res.json({ fallbackTts: true });
+  }
+
+  const targetLang = language === "en" ? "en-GB" : "fr-FR";
+  const styleHint =
+    language === "en"
+      ? "Clear, warm, articulate female academic mentor speaking English distinctly"
+      : "Voix féminine claire, chaleureuse, naturelle et parfaitement articulée en français";
+
+  try {
+    const interaction = await audioAi.interactions.create({
+      model: "gemini-3.8-flash-lite-tts",
+      input: [
+        {
+          type: "text",
+          text: cleanText,
+          annotations: [
+            {
+              type: "speech_metadata",
+              style: styleHint,
+            },
+          ],
+        },
+      ],
+      response_format: { type: "audio" },
+      generation_config: {
+        speech_config: [
+          {
+            language: targetLang,
+            voice: "Kore",
+          },
+        ],
+      },
+      store: false,
+    } as any);
+
+    const audio = interaction.output_audio;
+    if (audio?.data) {
+      return res.json({
+        audioBase64: audio.data,
+        mimeType: audio.mime_type || "audio/wav",
+        fallbackTts: false,
+      });
+    }
+    return res.json({ fallbackTts: true });
+  } catch (err: any) {
+    console.warn("[Assistant TTS] Falling back to client speech synthesis:", err?.message);
+    return res.json({ fallbackTts: true });
+  }
+});
+
+function generateLocalAssistantReply(
+  query: string,
+  language: "fr" | "en",
+  studentContext?: any,
+  courseContext?: any
+): string {
   const q = query.toLowerCase();
-  const courseTitle = courseContext?.title ? `dans le cadre de **${courseContext.title}**` : "pour vos études";
+  const name = studentContext?.name || "Placide Baundja Ikuba";
+  const level = studentContext?.level || 12;
+  const plan = studentContext?.plan || "Abonnement Professionnel";
+  const certs = studentContext?.certificatesCount ?? 4;
+  const downloads = studentContext?.downloadsCount ?? 0;
 
-  if (q.includes("bonjour") || q.includes("salut") || q.includes("coucou")) {
-    return `### Bonjour ! Bienvenue dans votre espace d'étude Cercle Hub
-
-Je suis votre assistant d'apprentissage intelligent. Comment puis-je vous aider aujourd'hui ${courseTitle} ? 
-
-Vous pouvez me demander :
-- Des explications détaillées sur un concept clé ou un terme technique
-- Un résumé synthétique des notions à retenir
-- Des exemples pratiques appliqués au monde professionnel et à l'économie locale
-- De l'aide pour préparer un quiz ou valider votre certificat.`;
+  if (language === "en") {
+    if (
+      q.includes("name") ||
+      q.includes("profile") ||
+      q.includes("level") ||
+      q.includes("data") ||
+      q.includes("account") ||
+      q.includes("certificate") ||
+      q.includes("download")
+    ) {
+      return `Hello ${name}. Here are your current learner details on Cercle Hub:\n\n- **Active Plan**: ${plan}\n- **Academic Level**: Level ${level}\n- **Earned Certificates**: ${certs} verified digital diplomas\n- **Offline Downloads**: ${downloads} saved study booklets\n\nFeel free to ask me anything else about your profile or your courses.`;
+    }
+    if (courseContext?.title) {
+      return `For **${courseContext.title}**, I recommend focusing on the core practical concepts in each module and completing the validation quiz at the end. You can also download the PDF study guide for offline review anytime.`;
+    }
+    return `Hello ${name}, I am Clara, your Cercle Hub voice and text assistant. I can answer your questions about any course or provide updates on your level (${level}), your ${certs} certificates, and your learning progress.`;
   }
 
-  if (q.includes("quiz") || q.includes("examen") || q.includes("question")) {
-    return `### Méthode de Révision & Préparation aux Évaluations
-
-Pour réussir vos évaluations ${courseTitle} :
-1. **Identifiez les notions clés** : relisez les définitions et les processus opérationnels du module.
-2. **Pratiquez la formulation claire** : expliquez le concept avec vos propres mots comme si vous le présentiez à un collègue.
-3. **Passez en revue les questions types** : vérifiez la logique de chaque réponse plutôt que de simplement mémoriser.
-
-*N'hésitez pas à me poser une question précise sur un point de cours particulier !*`;
+  // French
+  if (
+    q.includes("nom") ||
+    q.includes("profil") ||
+    q.includes("niveau") ||
+    q.includes("donnée") ||
+    q.includes("donnee") ||
+    q.includes("compte") ||
+    q.includes("certificat") ||
+    q.includes("téléchargement") ||
+    q.includes("abonnement")
+  ) {
+    return `Bonjour ${name}. Voici le récapitulatif de vos informations sur Cercle Hub :\n\n- **Formule active** : ${plan}\n- **Niveau académique** : Niveau ${level}\n- **Certificats obtenus** : ${certs} diplômes numériques vérifiés\n- **Téléchargements hors-ligne** : ${downloads} supports enregistrés\n\nJe reste à votre écoute pour toute autre question sur votre dossier ou vos cours.`;
   }
 
-  if (q.includes("résumé") || q.includes("synthèse") || q.includes("retenir")) {
-    return `### Fiche de Synthèse Pédagogique ${courseTitle}
-
-**Points fondamentaux à consolider :**
-- **Compréhension du contexte** : reliez toujours les notions théoriques aux contraintes réelles du terrain professionnel.
-- **Rigueur méthodologique** : appliquez les normes, fiches de procédure et critères de qualité enseignés dans le cours.
-- **Impact & Durabilité** : mesurez la rentabilité et la pertinence sociale et écologique de vos décisions de gestion.
-
-*Vous pouvez me demander d'approfondir un module en particulier.*`;
+  if (courseContext?.title) {
+    return `Concernant la formation **${courseContext.title}**, je vous recommande de suivre attentivement les modules pratiques et de valider le quiz final à plus de 70 % pour obtenir votre attestation officielle.`;
   }
 
-  return `### Analyse & Accompagnement Pédagogique
-
-Concernant votre question **"${query}"** ${courseTitle} :
-
-1. **Notion fondamentale** : Dans le parcours académique Cercle Hub, la maîtrise de cette compétence repose sur l'association entre rigueur méthodologique et application pratique sur le terrain.
-2. **Conseil d'apprentissage** : Nous vous recommandons de revoir les leçons vidéo du module concerné et de consulter les documents techniques associés dans l'onglet des ressources.
-3. **Application pratique** : Posez-vous la question de l'impact direct dans votre quotidien professionnel ou au sein de votre organisation.
-
-*Astuce d'étude : Vous pouvez me poser une question plus détaillée sur une leçon ou un terme spécifique à tout moment !*`;
+  return `Bonjour ${name}, je suis Clara, votre assistante vocale et textuelle Cercle Hub. Je suis prête à répondre clairement à vos questions de cours ou à vous informer sur votre niveau (${level}), vos ${certs} certificats et votre progression.`;
 }
 
 async function startServer() {
   const publicDir = path.join(process.cwd(), "public");
 
-  // Specific high-priority routes for OG images with explicit headers and CORS
   app.get(["/logoog.png", "/og-image.png"], (req, res) => {
     const filename = req.path.includes("logoog") ? "logoog.png" : "og-image.png";
     res.setHeader("Content-Type", "image/png");
@@ -326,7 +343,6 @@ async function startServer() {
     res.sendFile(path.join(publicDir, "og-square.png"));
   });
 
-  // Specific MIME and header handling for PWA files
   app.get("/manifest.webmanifest", (_req, res) => {
     res.setHeader("Content-Type", "application/manifest+json");
     res.setHeader("Access-Control-Allow-Origin", "*");
@@ -340,7 +356,6 @@ async function startServer() {
     res.sendFile(path.join(publicDir, "sw.js"));
   });
 
-  // Explicit handlers for social media and Open Graph images with high-compatibility headers
   const ogAssetRoutes = [
     { path: "/og-image.jpg", file: "og-image.jpg", type: "image/jpeg" },
     { path: "/og-image.png", file: "og-image.png", type: "image/png" },
@@ -361,7 +376,6 @@ async function startServer() {
     });
   });
 
-  // Dedicated Open Graph responder for WhatsApp, Facebook, LinkedIn, Twitter/X, Telegram crawlers
   app.use((req, res, next) => {
     const userAgent = (req.get("user-agent") || "").toLowerCase();
     const isSocialCrawler =
@@ -375,10 +389,8 @@ async function startServer() {
       userAgent.includes("discordbot") ||
       userAgent.includes("applebot") ||
       userAgent.includes("pinterest") ||
-      userAgent.includes("google-structured-data-testing-tool") ||
       userAgent.includes("meta-externalagent");
 
-    // Only intercept HTML / page navigation requests, never assets or API calls
     if (isSocialCrawler && !req.path.startsWith("/api/") && !req.path.includes(".")) {
       const rawHost = req.get("x-forwarded-host") || req.get("host") || "";
       const host = rawHost.includes("localhost") || !rawHost ? "cerclehub.vercel.app" : rawHost;
@@ -390,7 +402,8 @@ async function startServer() {
       const appUrl = `${baseUrl}${req.originalUrl || "/"}`;
 
       const title = "CERCLE HUB - Technologie Éducative & Leadership | Amanitech";
-      const description = "Plateforme de streaming pédagogique et de formations professionnelles certifiantes, conçue pour former et autonomiser les leaders et talents en République Démocratique du Congo.";
+      const description =
+        "Plateforme de streaming pédagogique et de formations professionnelles certifiantes, conçue pour former et autonomiser les leaders et talents en République Démocratique du Congo.";
 
       const socialHtml = `<!DOCTYPE html>
 <html lang="fr" prefix="og: https://ogp.me/ns#">
@@ -398,48 +411,18 @@ async function startServer() {
   <meta charset="UTF-8">
   <title>${title}</title>
   <meta name="description" content="${description}">
-
-  <!-- Open Graph / WhatsApp / Facebook -->
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="CERCLE HUB">
   <meta property="og:url" content="${appUrl}">
   <meta property="og:title" content="${title}">
   <meta property="og:description" content="${description}">
-  
-  <!-- Primary Landscape OG Image (1200x630 JPEG for optimal WhatsApp rendering) -->
   <meta property="og:image" content="${ogJpgUrl}">
   <meta property="og:image:secure_url" content="${ogJpgUrl}">
   <meta property="og:image:type" content="image/jpeg">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="Cercle Hub - Technologie Éducative en RDC">
-
-  <!-- Secondary PNG fallback -->
   <meta property="og:image" content="${ogPngUrl}">
-  <meta property="og:image:secure_url" content="${ogPngUrl}">
-  <meta property="og:image:type" content="image/png">
-  <meta property="og:image:width" content="1200">
-  <meta property="og:image:height" content="630">
-
-  <!-- Square OG Image for WhatsApp Compact Chat Cards -->
   <meta property="og:image" content="${ogSquareUrl}">
-  <meta property="og:image:secure_url" content="${ogSquareUrl}">
-  <meta property="og:image:type" content="image/jpeg">
-  <meta property="og:image:width" content="800">
-  <meta property="og:image:height" content="800">
-  <meta property="og:image:alt" content="Logo Cercle Hub Officiel">
-
-  <link rel="image_src" href="${ogJpgUrl}">
-
-  <!-- Twitter / X -->
-  <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:site" content="@cerclehub">
-  <meta name="twitter:url" content="${appUrl}">
-  <meta name="twitter:title" content="${title}">
-  <meta name="twitter:description" content="${description}">
-  <meta name="twitter:image" content="${ogJpgUrl}">
-  <meta name="twitter:image:alt" content="Cercle Hub - Technologie Éducative en RDC">
-
   <link rel="icon" type="image/svg+xml" href="${baseUrl}/icon.svg">
   <link rel="icon" type="image/png" sizes="32x32" href="${baseUrl}/favicon-32x32.png">
   <link rel="apple-touch-icon" href="${baseUrl}/apple-touch-icon.png">
@@ -448,7 +431,7 @@ async function startServer() {
   <div style="max-width:600px;margin:0 auto;">
     <h1 style="color:#ffffff;margin-bottom:10px;">CERCLE HUB</h1>
     <p style="color:#94a3b8;font-size:15px;line-height:1.5;">${description}</p>
-    <img src="${ogJpgUrl}" alt="Cercle Hub Preview" style="max-width:100%;height:auto;border-radius:12px;margin:20px 0;box-shadow:0 10px 25px rgba(0,0,0,0.3);">
+    <img src="${ogJpgUrl}" alt="Cercle Hub Preview" style="max-width:100%;height:auto;border-radius:12px;margin:20px 0;">
     <div>
       <a href="${appUrl}" style="display:inline-block;background:#F26522;color:#ffffff;padding:12px 24px;border-radius:8px;text-decoration:none;font-weight:bold;font-size:14px;">Accéder à la plateforme Cercle Hub</a>
     </div>
@@ -462,7 +445,6 @@ async function startServer() {
     next();
   });
 
-  // Setup Vite middleware in dev or serve dist in production
   if (process.env.NODE_ENV !== "production") {
     const vite = await createViteServer({
       server: { middlewareMode: true },

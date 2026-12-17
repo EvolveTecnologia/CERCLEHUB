@@ -5,7 +5,8 @@ import {
 } from 'lucide-react';
 import { Lesson } from '../types';
 import { COURSES } from '../constants';
-import GeminiStudyAssistant from '../components/GeminiStudyAssistant';
+import VirtualTutorAssistant from '../components/VirtualTutorAssistant';
+import { useLanguage } from '../contexts/LanguageContext';
 
 declare global {
   interface Window {
@@ -24,9 +25,9 @@ interface VideoPlayerScreenProps {
 
 const LANGUAGES = [
   { id: 'fr', label: 'Français (RDC)', flag: '🇨🇩', code: 'fr' },
-  { id: 'en', label: 'Anglais', flag: '🇬🇧', code: 'en' },
-  { id: 'pt', label: 'Portugais', flag: '🇵🇹', code: 'pt' },
-  { id: 'es', label: 'Espagnol', flag: '🇪🇸', code: 'es' },
+  { id: 'en', label: 'English', flag: '🇬🇧', code: 'en' },
+  { id: 'pt', label: 'Português', flag: '🇵🇹', code: 'pt' },
+  { id: 'es', label: 'Español', flag: '🇪🇸', code: 'es' },
   { id: 'sw', label: 'Swahili', flag: '🇨🇩', code: 'sw' },
   { id: 'ln', label: 'Lingala', flag: '🇨🇩', code: 'ln' },
 ];
@@ -34,6 +35,7 @@ const LANGUAGES = [
 const SPEEDS = [0.75, 1, 1.25, 1.5, 2];
 
 const VideoPlayerScreen: React.FC<VideoPlayerScreenProps> = ({ lesson, courseTitle, onBack, onProgressUpdate }) => {
+  const { t, language } = useLanguage();
   const [isPlaying, setIsPlaying] = useState(true);
   const [showControls, setShowControls] = useState(true);
   const [showSettings, setShowSettings] = useState(false);
@@ -43,7 +45,7 @@ const VideoPlayerScreen: React.FC<VideoPlayerScreenProps> = ({ lesson, courseTit
   const [isPortrait, setIsPortrait] = useState(window.innerHeight > window.innerWidth);
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [playbackSpeed, setPlaybackSpeed] = useState(1);
-  const [selectedLang, setSelectedLang] = useState('fr');
+  const [selectedLang, setSelectedLang] = useState(language === 'en' ? 'en' : 'fr');
   const [subtitlesEnabled, setSubtitlesEnabled] = useState(true);
   const [showAiTutor, setShowAiTutor] = useState(false);
 
@@ -225,10 +227,10 @@ const VideoPlayerScreen: React.FC<VideoPlayerScreenProps> = ({ lesson, courseTit
                   if (playerRef.current && isReady && isPlaying) playerRef.current.pauseVideo(); 
                 }} 
                 className="flex items-center gap-1.5 px-3 py-2 bg-gradient-to-r from-[#0A7A94] to-[#0E98A8] hover:from-[#0E98A8] hover:to-[#0A7A94] rounded-full text-white text-xs font-bold border border-white/20 shadow-lg cursor-pointer pointer-events-auto"
-                title="Poser une question à l'IA sur cette leçon"
+                title={t("Poser une question à l'IA sur cette leçon", 'Ask AI Assistant about this lesson')}
               >
                 <Sparkles size={14} className="text-amber-300" />
-                <span className="hidden sm:inline">Tuteur IA</span>
+                <span className="hidden sm:inline">{t('Assistant IA', 'AI Assistant')}</span>
               </button>
               <button onClick={(e) => { e.stopPropagation(); setShowSettings(true); }} className="p-2.5 bg-white/10 rounded-full text-white border border-white/10 cursor-pointer pointer-events-auto">
                 <Settings size={18} />
@@ -285,7 +287,7 @@ const VideoPlayerScreen: React.FC<VideoPlayerScreenProps> = ({ lesson, courseTit
         <div className={`absolute inset-0 z-[300] bg-black/50 backdrop-blur-sm transition-all duration-300 flex items-center justify-end ${showSettings ? 'opacity-100' : 'opacity-0 pointer-events-none'}`}>
           <div className={`w-full max-w-[280px] h-full bg-[#122C34]/95 backdrop-blur-2xl border-l border-white/10 p-6 flex flex-col space-y-6 transition-transform duration-300 ${showSettings ? 'translate-x-0' : 'translate-x-full'}`}>
             <div className="flex items-center justify-between">
-              <h2 className="text-xs font-bold text-white uppercase tracking-wider">Paramètres de Lecture</h2>
+              <h2 className="text-xs font-bold text-white uppercase tracking-wider">{t('Paramètres de Lecture', 'Playback Settings')}</h2>
               <button onClick={(e) => { e.stopPropagation(); setShowSettings(false); }} className="p-2 bg-white/5 rounded-full text-gray-400 hover:text-white cursor-pointer">
                 <X size={16} />
               </button>
@@ -295,7 +297,7 @@ const VideoPlayerScreen: React.FC<VideoPlayerScreenProps> = ({ lesson, courseTit
               {/* Vitesse */}
               <div className="space-y-2.5">
                 <h3 className="text-[10px] font-bold text-gray-400 uppercase tracking-wider flex items-center gap-2">
-                  <Gauge size={13} /> Vitesse de lecture
+                  <Gauge size={13} /> {t('Vitesse de lecture', 'Playback Speed')}
                 </h3>
                 <div className="grid grid-cols-2 gap-2">
                   {SPEEDS.map(speed => (
@@ -317,7 +319,7 @@ const VideoPlayerScreen: React.FC<VideoPlayerScreenProps> = ({ lesson, courseTit
               {/* Langues */}
               <div className="space-y-2.5">
                 <h3 className="text-[10px] font-bold text-gray-400 uppercase tracking-wider flex items-center gap-2">
-                  <Globe size={13} /> Langue des sous-titres
+                  <Globe size={13} /> {t('Langue des sous-titres', 'Subtitle Language')}
                 </h3>
                 <div className="space-y-1.5 max-h-[160px] overflow-y-auto pr-1 bg-white/5 rounded-2xl p-2 border border-white/5">
                   {LANGUAGES.map(lang => (
@@ -343,7 +345,7 @@ const VideoPlayerScreen: React.FC<VideoPlayerScreenProps> = ({ lesson, courseTit
               {/* Sous-titres Toggle */}
               <div className="space-y-2">
                 <h3 className="text-[10px] font-bold text-gray-400 uppercase tracking-wider flex items-center gap-2">
-                  <Languages size={13} /> Sous-titres
+                  <Languages size={13} /> {t('Sous-titres', 'Subtitles')}
                 </h3>
                 <button 
                   onClick={(e) => { e.stopPropagation(); setSubtitlesEnabled(!subtitlesEnabled); }}
@@ -351,7 +353,7 @@ const VideoPlayerScreen: React.FC<VideoPlayerScreenProps> = ({ lesson, courseTit
                     subtitlesEnabled ? 'bg-[#0A7A94]/20 border-[#0A7A94] text-[#0E98A8]' : 'bg-white/5 border-white/10 text-gray-400'
                   }`}
                 >
-                  <span className="text-xs font-bold uppercase tracking-wider">Activer les sous-titres</span>
+                  <span className="text-xs font-bold uppercase tracking-wider">{t('Activer les sous-titres', 'Enable Subtitles')}</span>
                   <div className={`w-9 h-5 rounded-full relative transition-colors ${subtitlesEnabled ? 'bg-[#0A7A94]' : 'bg-gray-700'}`}>
                     <div className={`absolute top-0.5 w-4 h-4 bg-white rounded-full transition-all ${subtitlesEnabled ? 'left-4.5' : 'left-0.5'}`} />
                   </div>
@@ -366,7 +368,7 @@ const VideoPlayerScreen: React.FC<VideoPlayerScreenProps> = ({ lesson, courseTit
       {showAiTutor && (
         <div className="fixed inset-0 z-[200] bg-black/80 backdrop-blur-md flex items-center justify-center p-4 md:p-8 animate-in fade-in duration-200">
           <div className="w-full max-w-3xl h-[85vh] rounded-3xl overflow-hidden shadow-2xl border border-[#0A7A94]/40">
-            <GeminiStudyAssistant 
+            <VirtualTutorAssistant 
               initialCourse={COURSES.find(c => c.title === courseTitle || c.modules?.some(m => m.lessons.some(l => l.id === lesson.id))) || null} 
               onClose={() => setShowAiTutor(false)}
               isFloating={true}

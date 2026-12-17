@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { ChevronLeft, Download, CheckCircle, FileText, Loader2 } from 'lucide-react';
 import { Material } from '../types';
+import { useLanguage } from '../contexts/LanguageContext';
 
 interface PdfViewerScreenProps {
   material: Material;
@@ -10,6 +11,7 @@ interface PdfViewerScreenProps {
 }
 
 const PdfViewerScreen: React.FC<PdfViewerScreenProps> = ({ material, isDownloaded, onDownloadToggle, onBack }) => {
+  const { t } = useLanguage();
   const [isIframeLoaded, setIsIframeLoaded] = useState(false);
   const [isDownloading, setIsDownloading] = useState(false);
 
@@ -47,7 +49,9 @@ const PdfViewerScreen: React.FC<PdfViewerScreenProps> = ({ material, isDownloade
           </button>
           <div className="flex flex-col overflow-hidden">
             <h1 className="text-xs md:text-sm font-bold text-white truncate pr-4 leading-none mb-1">{material.title}</h1>
-            <span className="text-[9px] text-[#0E98A8] font-bold uppercase tracking-wider">Lecture et étude hors-ligne</span>
+            <span className="text-[9px] text-[#0E98A8] font-bold uppercase tracking-wider">
+              {t('Lecture et étude hors-ligne', 'Offline reading & study')}
+            </span>
           </div>
         </div>
         
@@ -65,12 +69,12 @@ const PdfViewerScreen: React.FC<PdfViewerScreenProps> = ({ material, isDownloade
           ) : isDownloaded ? (
             <>
               <CheckCircle size={13} /> 
-              <span>Enregistré</span>
+              <span>{t('Enregistré', 'Saved')}</span>
             </>
           ) : (
             <>
               <Download size={13} /> 
-              <span>Télécharger</span>
+              <span>{t('Télécharger', 'Download')}</span>
             </>
           )}
         </button>
@@ -88,7 +92,7 @@ const PdfViewerScreen: React.FC<PdfViewerScreenProps> = ({ material, isDownloade
               </div>
             </div>
             <p className="text-[10px] font-bold text-gray-400 uppercase tracking-widest animate-pulse">
-              Chargement du support pédagogique...
+              {t('Chargement du support pédagogique...', 'Loading study material...')}
             </p>
           </div>
         )}
@@ -106,7 +110,7 @@ const PdfViewerScreen: React.FC<PdfViewerScreenProps> = ({ material, isDownloade
         <div className="bg-emerald-600 p-2 text-center">
           <p className="text-[10px] text-white font-bold uppercase tracking-wider flex items-center justify-center gap-2">
             <CheckCircle size={12} />
-            Disponible hors-ligne dans vos téléchargements Cercle Hub
+            {t('Disponible hors-ligne dans vos téléchargements Cercle Hub', 'Available offline in your Cercle Hub downloads')}
           </p>
         </div>
       )}

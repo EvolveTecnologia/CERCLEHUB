@@ -1,9 +1,10 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { 
-  Send, User, Phone, Mail, MapPin, Plus, CheckCircle2, 
-  Clock, AlertCircle, MessageSquare, ChevronDown, ChevronUp, 
-  HelpCircle, Trash2, Check, ExternalLink, RefreshCw 
+  Send, Phone, Mail, MapPin, Plus, CheckCircle2, 
+  Clock, MessageSquare, ChevronDown, ChevronUp, 
+  HelpCircle, Trash2, Check, RefreshCw 
 } from 'lucide-react';
+import { useLanguage } from '../../contexts/LanguageContext';
 
 interface Ticket {
   id: string;
@@ -24,6 +25,7 @@ interface ChatMessage {
 }
 
 export const SupportScreen: React.FC = () => {
+  const { language, t } = useLanguage();
   const [activeTab, setActiveTab] = useState<'tickets' | 'chat' | 'faq'>('tickets');
   
   // Tickets CRUD State
@@ -73,7 +75,7 @@ export const SupportScreen: React.FC = () => {
   const handleCreateTicket = (e: React.FormEvent) => {
     e.preventDefault();
     if (!newSubject.trim() || !newDescription.trim()) {
-      showToast('Veuillez remplir le sujet et la description du ticket.');
+      showToast(t('Veuillez remplir le sujet et la description du ticket.', 'Please fill in both the ticket subject and description.'));
       return;
     }
 
@@ -83,7 +85,7 @@ export const SupportScreen: React.FC = () => {
       category: newCategory,
       priority: newPriority,
       status: 'Ouvert',
-      date: new Date().toLocaleDateString('fr-FR'),
+      date: new Date().toLocaleDateString(language === 'en' ? 'en-US' : 'fr-FR'),
       description: newDescription.trim()
     };
 
@@ -98,7 +100,7 @@ export const SupportScreen: React.FC = () => {
     setNewSubject('');
     setNewDescription('');
     setShowNewTicketModal(false);
-    showToast(`Ticket ${ticket.id} créé avec succès ! Notre équipe va vous répondre.`);
+    showToast(t(`Ticket ${ticket.id} créé avec succès ! Notre équipe va vous répondre.`, `Ticket ${ticket.id} created! Our team will respond shortly.`));
   };
 
   const handleDeleteTicket = (id: string) => {
@@ -109,7 +111,7 @@ export const SupportScreen: React.FC = () => {
     } catch {
       // Ignored
     }
-    showToast('Ticket archivé.');
+    showToast(t('Ticket archivé.', 'Ticket archived.'));
   };
 
   const handleToggleResolved = (id: string) => {
@@ -129,8 +131,14 @@ export const SupportScreen: React.FC = () => {
   };
 
   // Chat State
-  const [messages, setMessages] = useState<ChatMessage[]>([
-    { id: 1, type: 'bot', text: 'Bonjour ! Bienvenue au service d\'assistance Cercle Hub Kinshasa. Comment pouvons-nous vous accompagner aujourd\'hui ?' }
+  const [messages, setMessages] = useState<ChatMessage[]>(() => [
+    {
+      id: 1,
+      type: 'bot',
+      text: language === 'en'
+        ? 'Hello! Welcome to Cercle Hub Kinshasa support. How can we assist you today?'
+        : 'Bonjour ! Bienvenue au service d\'assistance Cercle Hub Kinshasa. Comment pouvons-nous vous accompagner aujourd\'hui ?'
+    }
   ]);
   const [chatInput, setChatInput] = useState('');
   const [isTyping, setIsTyping] = useState(false);
@@ -151,18 +159,33 @@ export const SupportScreen: React.FC = () => {
 
     setTimeout(() => {
       setIsTyping(false);
-      let reply = "Merci pour votre message. Un conseiller académique a pris en charge votre requête.";
+      let reply = t(
+        'Merci pour votre message. Un conseiller académique a pris en charge votre requête.',
+        'Thank you for your message. An academic advisor has received your request.'
+      );
       let action: 'whatsapp' | undefined = undefined;
 
       const lower = text.toLowerCase();
-      if (lower.includes('certificat') || lower.includes('diplome')) {
-        reply = "Vos certificats officiels sont générés automatiquement dès que vous terminez 100% des cours et validez les quiz avec 70% ou plus. Vous pouvez les télécharger dans la section 'Mes Certificats'.";
-      } else if (lower.includes('cours') || lower.includes('video')) {
-        reply = "Les vidéos peuvent être visionnées en streaming haute qualité ou téléchargées pour un visionnage 100% hors-ligne dans l'application.";
-      } else if (lower.includes('paiement') || lower.includes('m-pesa') || lower.includes('orange')) {
-        reply = "Nous acceptons les paiements directs par M-Pesa, Orange Money, Airtel Money ainsi que les cartes Visa/Mastercard avec conversion instantanée en Francs Congolais.";
+      if (lower.includes('certificat') || lower.includes('diplome') || lower.includes('certificate') || lower.includes('diploma')) {
+        reply = t(
+          'Vos certificats officiels sont générés automatiquement dès que vous terminez 100% des cours et validez les quiz avec 70% ou plus. Vous pouvez les télécharger dans la section \'Mes Certificats\'.',
+          'Your official certificates are automatically generated once you complete 100% of lessons and pass quizzes with 70% or higher. You can download them under \'My Certificates\'.'
+        );
+      } else if (lower.includes('cours') || lower.includes('video') || lower.includes('course')) {
+        reply = t(
+          'Les vidéos peuvent être visionnées en streaming haute qualité ou téléchargées pour un visionnage 100% hors-ligne dans l\'application.',
+          'Videos can be streamed in high quality or downloaded for 100% offline viewing inside the app.'
+        );
+      } else if (lower.includes('paiement') || lower.includes('m-pesa') || lower.includes('orange') || lower.includes('payment')) {
+        reply = t(
+          'Nous acceptons les paiements directs par M-Pesa, Orange Money, Airtel Money ainsi que les cartes Visa/Mastercard avec conversion instantanée en Francs Congolais.',
+          'We accept direct payments via M-Pesa, Orange Money, Airtel Money, as well as Visa/Mastercard with instant Congolese Franc conversion.'
+        );
       } else {
-        reply = "Pour une assistance immédiate personnalisée avec un conseiller à Kinshasa, vous pouvez également échanger en direct sur WhatsApp.";
+        reply = t(
+          'Pour une assistance immédiate personnalisée avec un conseiller à Kinshasa, vous pouvez également échanger en direct sur WhatsApp.',
+          'For immediate personalized help from a Kinshasa advisor, you can also chat live on WhatsApp.'
+        );
         action = 'whatsapp';
       }
 
@@ -171,7 +194,12 @@ export const SupportScreen: React.FC = () => {
   };
 
   const openWhatsApp = () => {
-    const text = encodeURIComponent('Bonjour le Support Cercle Hub, j\'ai besoin d\'assistance concernant mon compte.');
+    const text = encodeURIComponent(
+      t(
+        'Bonjour le Support Cercle Hub, j\'ai besoin d\'assistance concernant mon compte.',
+        'Hello Cercle Hub Support, I need assistance with my account.'
+      )
+    );
     window.open(`https://wa.me/5521986738943?text=${text}`, '_blank');
   };
 
@@ -179,22 +207,52 @@ export const SupportScreen: React.FC = () => {
   const [openFaqIndex, setOpenFaqIndex] = useState<number | null>(0);
   const faqs = [
     {
-      q: 'Comment télécharger des cours pour les regarder sans connexion internet ?',
-      a: 'Dans la fiche de chaque cours ou vidéo, cliquez sur l\'icône "Télécharger". Les leçons stockées sont accessibles à tout moment depuis l\'onglet "Téléchargements" même en mode avion.'
+      q: t(
+        'Comment télécharger des cours pour les regarder sans connexion internet ?',
+        'How can I download courses for offline viewing?'
+      ),
+      a: t(
+        'Dans la fiche de chaque cours ou vidéo, cliquez sur l\'icône "Télécharger". Les leçons stockées sont accessibles à tout moment depuis l\'onglet "Téléchargements" même en mode avion.',
+        'On each course or material card, click the "Download" icon. Saved materials are available anytime in the "Downloads" tab, even in airplane mode.'
+      )
     },
     {
-      q: 'Comment obtenir mon certificat officiel après une formation ?',
-      a: 'Complétez l\'ensemble des modules du cours et réussissez l\'évaluation finale avec une note minimale de 70%. Votre certificat numérique sécurisé apparaîtra instantanément dans votre rubrique "Mes Certificats" avec un QR Code de vérification.'
+      q: t(
+        'Comment obtenir mon certificat officiel après une formation ?',
+        'How do I obtain my official certificate after a course?'
+      ),
+      a: t(
+        'Complétez l\'ensemble des modules du cours et réussissez l\'évaluation finale avec une note minimale de 70%. Votre certificat numérique sécurisé apparaîtra instantanément dans votre rubrique "Mes Certificats" avec un QR Code de vérification.',
+        'Complete all course modules and pass the final assessment with at least 70%. Your verified digital certificate will appear immediately under "My Certificates" with a verification QR code.'
+      )
     },
     {
-      q: 'Quels sont les moyens de paiement acceptés en RDC ?',
-      a: 'Nous acceptons M-Pesa (Vodacom), Orange Money, Airtel Money, ainsi que les cartes bancaires internationales (Visa, Mastercard). Les reçus de paiement conformes sont téléchargeables depuis votre espace compte.'
+      q: t(
+        'Quels sont les moyens de paiement acceptés en RDC ?',
+        'What payment methods are accepted in the DRC?'
+      ),
+      a: t(
+        'Nous acceptons M-Pesa (Vodacom), Orange Money, Airtel Money, ainsi que les cartes bancaires internationales (Visa, Mastercard). Les reçus de paiement conformes sont téléchargeables depuis votre espace compte.',
+        'We accept M-Pesa (Vodacom), Orange Money, Airtel Money, as well as international bank cards (Visa, Mastercard). Compliant payment receipts can be downloaded from your Account area.'
+      )
     },
     {
-      q: 'Puis-je utiliser l\'application sur plusieurs appareils en simultané ?',
-      a: 'Votre compte étudiant vous permet de vous connecter sur votre smartphone, votre tablette et votre ordinateur portable. Vos progrès de lecture et quiz sont automatiquement synchronisés en temps réel.'
+      q: t(
+        'Puis-je utiliser l\'application sur plusieurs appareils en simultané ?',
+        'Can I use the application across multiple devices?'
+      ),
+      a: t(
+        'Votre compte étudiant vous permet de vous connecter sur votre smartphone, votre tablette et votre ordinateur portable. Vos progrès de lecture et quiz sont automatiquement synchronisés en temps réel.',
+        'Your learner account lets you sign in on your smartphone, tablet, and laptop. Your playback progress and quiz scores are automatically synced in real time.'
+      )
     }
   ];
+
+  const translateTicketStatus = (status: Ticket['status']) => {
+    if (status === 'Résolu') return t('Résolu', 'Resolved');
+    if (status === 'En cours') return t('En cours', 'In Progress');
+    return t('Ouvert', 'Open');
+  };
 
   return (
     <div className="p-4 sm:p-6 md:p-10 space-y-6 animate-in fade-in duration-300 pb-36 text-white max-w-5xl mx-auto">
@@ -214,7 +272,9 @@ export const SupportScreen: React.FC = () => {
             <Mail size={20}/>
           </div>
           <div className="min-w-0">
-            <p className="text-[10px] font-bold text-gray-400 uppercase tracking-wider">Courriel Officiel</p>
+            <p className="text-[10px] font-bold text-gray-400 uppercase tracking-wider">
+              {t('Courriel Officiel', 'Official Email')}
+            </p>
             <p className="text-white text-xs font-semibold truncate select-all">support@cerclehub.cd</p>
           </div>
         </div>
@@ -224,7 +284,9 @@ export const SupportScreen: React.FC = () => {
             <Phone size={20}/>
           </div>
           <div className="min-w-0">
-            <p className="text-[10px] font-bold text-gray-400 uppercase tracking-wider">Ligne WhatsApp RDC</p>
+            <p className="text-[10px] font-bold text-gray-400 uppercase tracking-wider">
+              {t('Ligne WhatsApp RDC', 'DRC WhatsApp Line')}
+            </p>
             <p className="text-white text-xs font-semibold truncate select-all">+55 21 98673-8943</p>
           </div>
         </div>
@@ -234,7 +296,9 @@ export const SupportScreen: React.FC = () => {
             <MapPin size={20}/>
           </div>
           <div className="min-w-0">
-            <p className="text-[10px] font-bold text-gray-400 uppercase tracking-wider">Siège Kinshasa</p>
+            <p className="text-[10px] font-bold text-gray-400 uppercase tracking-wider">
+              {t('Siège Kinshasa', 'Kinshasa HQ')}
+            </p>
             <p className="text-white text-xs font-semibold truncate">Immeuble Swiss Mart, Gombe</p>
           </div>
         </div>
@@ -251,7 +315,7 @@ export const SupportScreen: React.FC = () => {
           }`}
         >
           <Clock size={15} />
-          Mes Tickets de Support ({tickets.length})
+          {t('Mes Tickets de Support', 'My Support Tickets')} ({tickets.length})
         </button>
         <button
           onClick={() => setActiveTab('chat')}
@@ -262,7 +326,7 @@ export const SupportScreen: React.FC = () => {
           }`}
         >
           <MessageSquare size={15} />
-          Messagerie en Direct
+          {t('Messagerie en Direct', 'Live Messaging')}
         </button>
         <button
           onClick={() => setActiveTab('faq')}
@@ -273,7 +337,7 @@ export const SupportScreen: React.FC = () => {
           }`}
         >
           <HelpCircle size={15} />
-          Questions Fréquentes (FAQ)
+          {t('Questions Fréquentes (FAQ)', 'Frequently Asked Questions')}
         </button>
       </div>
 
@@ -283,10 +347,13 @@ export const SupportScreen: React.FC = () => {
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div>
               <h2 className="text-base sm:text-lg font-bold text-white uppercase tracking-tight">
-                Suivi de vos requêtes d'assistance
+                {t('Suivi de vos requêtes d\'assistance', 'Track Your Support Requests')}
               </h2>
               <p className="text-xs text-gray-400">
-                Ouvrez un ticket technique ou pédagogique pour une prise en charge garantie sous 2 heures ouvrées.
+                {t(
+                  'Ouvrez un ticket technique ou pédagogique pour une prise en charge garantie sous 2 heures ouvrées.',
+                  'Open a technical or academic ticket for a guaranteed response within 2 business hours.'
+                )}
               </p>
             </div>
 
@@ -295,7 +362,7 @@ export const SupportScreen: React.FC = () => {
               className="px-5 py-2.5 bg-gradient-to-r from-[#F26522] to-[#EE591D] hover:from-[#EE591D] hover:to-[#F26522] text-white rounded-xl text-xs font-bold uppercase tracking-wider flex items-center justify-center gap-2 shadow-md cursor-pointer transition-all hover:scale-[1.02] active:scale-95 shrink-0"
             >
               <Plus size={15} />
-              Nouveau Ticket
+              {t('Nouveau Ticket', 'New Ticket')}
             </button>
           </div>
 
@@ -303,7 +370,7 @@ export const SupportScreen: React.FC = () => {
           <div className="space-y-3 pt-2">
             {tickets.length === 0 ? (
               <div className="p-8 text-center bg-[#1A2B32] border border-white/10 rounded-2xl text-gray-400 text-xs">
-                Vous n'avez aucun ticket de support en cours.
+                {t('Vous n\'avez aucun ticket de support en cours.', 'You have no open support tickets.')}
               </div>
             ) : (
               tickets.map(ticket => (
@@ -321,15 +388,15 @@ export const SupportScreen: React.FC = () => {
                           ? 'bg-emerald-500/20 text-emerald-400 border border-emerald-500/30' 
                           : 'bg-amber-500/20 text-amber-400 border border-amber-500/30'
                       }`}>
-                        {ticket.status}
+                        {translateTicketStatus(ticket.status)}
                       </span>
                       <span className="text-[10px] text-gray-400 uppercase">
-                        Priorité: {ticket.priority}
+                        {t('Priorité:', 'Priority:')} {ticket.priority}
                       </span>
                     </div>
 
                     <span className="text-[11px] text-gray-400">
-                      Créé le : {ticket.date}
+                      {t('Créé le :', 'Created on:')} {ticket.date}
                     </span>
                   </div>
 
@@ -344,7 +411,7 @@ export const SupportScreen: React.FC = () => {
 
                   <div className="flex items-center justify-between pt-2 border-t border-white/5 text-xs">
                     <span className="text-[11px] text-gray-400">
-                      Catégorie : <strong>{ticket.category}</strong>
+                      {t('Catégorie :', 'Category:')} <strong>{ticket.category}</strong>
                     </span>
 
                     <div className="flex items-center gap-2">
@@ -353,12 +420,12 @@ export const SupportScreen: React.FC = () => {
                         className="px-3 py-1 bg-white/5 hover:bg-white/10 text-xs font-semibold rounded-lg text-gray-300 hover:text-white transition-colors cursor-pointer flex items-center gap-1.5"
                       >
                         <Check size={13} className={ticket.status === 'Résolu' ? 'text-emerald-400' : 'text-gray-400'} />
-                        {ticket.status === 'Résolu' ? 'Rouvrir' : 'Marquer comme résolu'}
+                        {ticket.status === 'Résolu' ? t('Rouvrir', 'Reopen') : t('Marquer comme résolu', 'Mark as resolved')}
                       </button>
                       <button 
                         onClick={() => handleDeleteTicket(ticket.id)}
                         className="p-1.5 bg-red-500/10 hover:bg-red-500/20 text-red-400 rounded-lg transition-colors cursor-pointer"
-                        title="Archiver"
+                        title={t('Archiver', 'Archive')}
                       >
                         <Trash2 size={14} />
                       </button>
@@ -380,9 +447,11 @@ export const SupportScreen: React.FC = () => {
                 <MessageSquare size={16} />
               </div>
               <div>
-                <h3 className="text-xs font-bold text-white">Conseiller Support Cercle Hub</h3>
+                <h3 className="text-xs font-bold text-white">
+                  {t('Conseiller Support Cercle Hub', 'Cercle Hub Support Advisor')}
+                </h3>
                 <span className="text-[10px] text-emerald-400 font-semibold flex items-center gap-1">
-                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" /> En ligne • Kinshasa
+                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" /> {t('En ligne • Kinshasa', 'Online • Kinshasa')}
                 </span>
               </div>
             </div>
@@ -392,7 +461,7 @@ export const SupportScreen: React.FC = () => {
               className="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-500 text-white rounded-xl text-xs font-bold flex items-center gap-1.5 shadow transition-colors cursor-pointer"
             >
               <Phone size={13} />
-              Ouvrir WhatsApp
+              {t('Ouvrir WhatsApp', 'Open WhatsApp')}
             </button>
           </div>
 
@@ -411,7 +480,7 @@ export const SupportScreen: React.FC = () => {
                       className="mt-2.5 px-3 py-1.5 bg-emerald-600 hover:bg-emerald-500 text-white rounded-xl text-xs font-bold flex items-center gap-1.5 cursor-pointer shadow"
                     >
                       <Phone size={13} />
-                      Continuer sur WhatsApp (+55 21 98673-8943)
+                      {t('Continuer sur WhatsApp (+55 21 98673-8943)', 'Continue on WhatsApp (+55 21 98673-8943)')}
                     </button>
                   )}
                 </div>
@@ -421,7 +490,7 @@ export const SupportScreen: React.FC = () => {
               <div className="flex justify-start">
                 <div className="bg-[#122C34] border border-white/10 rounded-2xl p-3 text-xs text-gray-400 flex items-center gap-2">
                   <RefreshCw size={13} className="animate-spin text-[#0E98A8]" />
-                  <span>Un conseiller rédige une réponse...</span>
+                  <span>{t('Un conseiller rédige une réponse...', 'An advisor is typing a reply...')}</span>
                 </div>
               </div>
             )}
@@ -433,7 +502,7 @@ export const SupportScreen: React.FC = () => {
               value={chatInput}
               onChange={e => setChatInput(e.target.value)}
               onKeyDown={e => { if (e.key === 'Enter') handleSendChat(); }}
-              placeholder="Posez votre question à notre assistance..."
+              placeholder={t('Posez votre question à notre assistance...', 'Ask our support team a question...')}
               className="flex-1 bg-[#1A2B32] border border-white/10 rounded-xl px-4 py-2.5 text-xs text-white outline-none focus:border-[#0A7A94]"
             />
             <button
@@ -441,7 +510,7 @@ export const SupportScreen: React.FC = () => {
               className="px-4 py-2.5 bg-[#F26522] hover:bg-[#EE591D] text-white rounded-xl text-xs font-bold transition-colors cursor-pointer flex items-center gap-1.5"
             >
               <Send size={14} />
-              Envoyer
+              {t('Envoyer', 'Send')}
             </button>
           </div>
         </div>
@@ -488,7 +557,7 @@ export const SupportScreen: React.FC = () => {
           >
             <div className="flex items-center justify-between pb-2 border-b border-white/10">
               <h3 className="text-base font-bold uppercase tracking-tight text-white">
-                Ouvrir un Nouveau Ticket d'Assistance
+                {t('Ouvrir un Nouveau Ticket d\'Assistance', 'Open a New Support Ticket')}
               </h3>
               <button 
                 type="button" 
@@ -500,56 +569,64 @@ export const SupportScreen: React.FC = () => {
             </div>
 
             <div className="space-y-1.5">
-              <label className="text-[11px] font-bold text-gray-300 uppercase">Sujet de la demande</label>
+              <label className="text-[11px] font-bold text-gray-300 uppercase">
+                {t('Sujet de la demande', 'Request Subject')}
+              </label>
               <input 
                 type="text"
                 required
                 value={newSubject}
                 onChange={e => setNewSubject(e.target.value)}
-                placeholder="Ex: Problème d'accès à la leçon 4..."
+                placeholder={t('Ex: Problème d\'accès à la leçon 4...', 'e.g. Issue accessing lesson 4...')}
                 className="w-full bg-[#122C34] border border-white/10 rounded-xl px-4 py-2.5 text-xs text-white outline-none focus:border-[#0A7A94]"
               />
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div className="space-y-1.5">
-                <label className="text-[11px] font-bold text-gray-300 uppercase">Catégorie</label>
+                <label className="text-[11px] font-bold text-gray-300 uppercase">
+                  {t('Catégorie', 'Category')}
+                </label>
                 <select
                   value={newCategory}
                   onChange={e => setNewCategory(e.target.value)}
                   className="w-full bg-[#122C34] border border-white/10 rounded-xl px-3 py-2.5 text-xs text-white outline-none focus:border-[#0A7A94]"
                 >
-                  <option value="Accès aux cours">Accès aux cours</option>
-                  <option value="Attestations & Diplômes">Attestations & Diplômes</option>
-                  <option value="Question Pédagogique">Question Pédagogique</option>
-                  <option value="Abonnement & Facturation">Abonnement & Facturation</option>
-                  <option value="Technique & Application">Technique & Application</option>
+                  <option value="Accès aux cours">{t('Accès aux cours', 'Course Access')}</option>
+                  <option value="Attestations & Diplômes">{t('Attestations & Diplômes', 'Certificates & Diplomas')}</option>
+                  <option value="Question Pédagogique">{t('Question Pédagogique', 'Academic Question')}</option>
+                  <option value="Abonnement & Facturation">{t('Abonnement & Facturation', 'Subscription & Billing')}</option>
+                  <option value="Technique & Application">{t('Technique & Application', 'Technical & App')}</option>
                 </select>
               </div>
 
               <div className="space-y-1.5">
-                <label className="text-[11px] font-bold text-gray-300 uppercase">Priorité</label>
+                <label className="text-[11px] font-bold text-gray-300 uppercase">
+                  {t('Priorité', 'Priority')}
+                </label>
                 <select
                   value={newPriority}
                   onChange={e => setNewPriority(e.target.value as any)}
                   className="w-full bg-[#122C34] border border-white/10 rounded-xl px-3 py-2.5 text-xs text-white outline-none focus:border-[#0A7A94]"
                 >
-                  <option value="Basse">Basse</option>
-                  <option value="Moyenne">Moyenne</option>
-                  <option value="Haute">Haute</option>
-                  <option value="Urgente">Urgente</option>
+                  <option value="Basse">{t('Basse', 'Low')}</option>
+                  <option value="Moyenne">{t('Moyenne', 'Medium')}</option>
+                  <option value="Haute">{t('Haute', 'High')}</option>
+                  <option value="Urgente">{t('Urgente', 'Urgent')}</option>
                 </select>
               </div>
             </div>
 
             <div className="space-y-1.5">
-              <label className="text-[11px] font-bold text-gray-300 uppercase">Description détaillée</label>
+              <label className="text-[11px] font-bold text-gray-300 uppercase">
+                {t('Description détaillée', 'Detailed Description')}
+              </label>
               <textarea 
                 rows={4}
                 required
                 value={newDescription}
                 onChange={e => setNewDescription(e.target.value)}
-                placeholder="Précisez votre demande, le module concerné ou l'anomalie rencontrée..."
+                placeholder={t('Précisez votre demande, le module concerné ou l\'anomalie rencontrée...', 'Describe your request, module, or issue encountered...')}
                 className="w-full bg-[#122C34] border border-white/10 rounded-xl p-3 text-xs text-white outline-none focus:border-[#0A7A94] resize-none"
               />
             </div>
@@ -560,13 +637,13 @@ export const SupportScreen: React.FC = () => {
                 onClick={() => setShowNewTicketModal(false)}
                 className="px-4 py-2.5 bg-white/10 hover:bg-white/15 text-white rounded-xl text-xs font-bold uppercase tracking-wider cursor-pointer transition-colors"
               >
-                Annuler
+                {t('Annuler', 'Cancel')}
               </button>
               <button
                 type="submit"
                 className="px-5 py-2.5 bg-[#F26522] hover:bg-[#EE591D] text-white rounded-xl text-xs font-bold uppercase tracking-wider cursor-pointer transition-all shadow-md"
               >
-                Soumettre le Ticket
+                {t('Soumettre le Ticket', 'Submit Ticket')}
               </button>
             </div>
           </form>

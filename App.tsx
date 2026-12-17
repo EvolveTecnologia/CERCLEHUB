@@ -14,6 +14,7 @@ import PdfViewerScreen from './screens/PdfViewerScreen';
 import AuthScreen from './screens/AuthScreen';
 import LandingPage from './screens/LandingPage';
 import Preloader from './components/Preloader';
+import VirtualTutorAssistant from './components/VirtualTutorAssistant';
 import { COURSES } from './constants';
 import { Course, Category, Lesson, Material } from './types';
 
@@ -33,13 +34,13 @@ const App: React.FC = () => {
   
   // Global Downloads State
   const [downloadedIds, setDownloadedIds] = useState<string[]>(() => {
-    const saved = localStorage.getItem('educaflix_downloads');
+    const saved = localStorage.getItem('cerclehub_downloads');
     return saved ? JSON.parse(saved) : [];
   });
 
   // Global My List (Favorites) State
   const [myListIds, setMyListIds] = useState<string[]>(() => {
-    const saved = localStorage.getItem('educaflix_mylist');
+    const saved = localStorage.getItem('cerclehub_mylist');
     return saved ? JSON.parse(saved) : [];
   });
 
@@ -51,11 +52,11 @@ const App: React.FC = () => {
   }, [activeTab, selectedCourseId, selectedCategory, selectedLesson, selectedMaterial, appState]);
 
   useEffect(() => {
-    localStorage.setItem('educaflix_downloads', JSON.stringify(downloadedIds));
+    localStorage.setItem('cerclehub_downloads', JSON.stringify(downloadedIds));
   }, [downloadedIds]);
 
   useEffect(() => {
-    localStorage.setItem('educaflix_mylist', JSON.stringify(myListIds));
+    localStorage.setItem('cerclehub_mylist', JSON.stringify(myListIds));
   }, [myListIds]);
 
   // Initial Load Flow
@@ -239,6 +240,8 @@ const App: React.FC = () => {
             );
         case 'search':
             return <SearchScreen onCourseClick={handleCourseClick} />;
+        case 'assistant':
+            return <VirtualTutorAssistant />;
         case 'downloads':
             return <DownloadsScreen downloadedIds={downloadedIds} onRemoveDownload={handleRemoveDownload} onMaterialClick={handleMaterialClick} />;
         case 'trail':
