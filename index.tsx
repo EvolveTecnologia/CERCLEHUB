@@ -6,13 +6,11 @@ import ErrorBoundary from './components/ErrorBoundary';
 import { LanguageProvider } from './contexts/LanguageContext';
 import { NotificationProvider } from './contexts/NotificationContext';
 
-// Register Service Worker for PWA compliance and offline support
+// Ensure Service Worker is active for PWA compliance and offline support
 if ('serviceWorker' in navigator && window.location.protocol.startsWith('http')) {
-  window.addEventListener('load', () => {
-    navigator.serviceWorker.register('/sw.js').catch((err) => {
-      console.warn('[PWA] Service worker registration ignored in this context:', err);
-    });
-  });
+  navigator.serviceWorker
+    .register('/sw.js', { scope: '/', updateViaCache: 'none' })
+    .catch(() => {});
 }
 
 const rootElement = document.getElementById('root');

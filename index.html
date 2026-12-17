@@ -83,12 +83,49 @@
 
     <!-- PWA & Mobile Optimization -->
     <link rel="manifest" href="/manifest.webmanifest">
-    <link rel="alternate" type="application/json" href="/manifest.json">
     <meta name="theme-color" content="#122C34">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="Cercle Hub">
+
+    <!-- Early PWA Install Prompt Capture & Service Worker Registration -->
+    <script>
+      (function() {
+        window.deferredPWAInstallPrompt = null;
+        window.__cerclehubAppInstalled = false;
+
+        try {
+          var isStandaloneNow =
+            (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) ||
+            window.navigator.standalone === true ||
+            document.referrer.indexOf('android-app://') !== -1;
+          if (!isStandaloneNow) {
+            localStorage.removeItem('cerclehub_pwa_installed');
+          } else {
+            window.__cerclehubAppInstalled = true;
+          }
+        } catch (e) {}
+
+        window.addEventListener('beforeinstallprompt', function(e) {
+          e.preventDefault();
+          window.deferredPWAInstallPrompt = e;
+          window.dispatchEvent(new CustomEvent('cerclehub:pwa-prompt-ready'));
+        });
+
+        window.addEventListener('appinstalled', function() {
+          window.__cerclehubAppInstalled = true;
+          window.deferredPWAInstallPrompt = null;
+          window.dispatchEvent(new CustomEvent('cerclehub:pwa-installed'));
+        });
+
+        if ('serviceWorker' in navigator && window.location.protocol.indexOf('http') === 0) {
+          navigator.serviceWorker
+            .register('/sw.js', { scope: '/', updateViaCache: 'none' })
+            .catch(function() {});
+        }
+      })();
+    </script>
 
     <!-- Favicon & App Icons -->
     <link rel="icon" type="image/svg+xml" href="/icon.svg">

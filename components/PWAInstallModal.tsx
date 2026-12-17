@@ -1,5 +1,15 @@
 import React, { useState, useEffect } from 'react';
-import { X, Smartphone, Tablet, CheckCircle2, Download, Loader2 } from 'lucide-react';
+import {
+  X,
+  Smartphone,
+  Tablet,
+  CheckCircle2,
+  Download,
+  Loader2,
+  ExternalLink,
+  MoreVertical,
+  Share2,
+} from 'lucide-react';
 import { Logo } from './Logo';
 import { InstallResult } from './usePWAInstall';
 import { useLanguage } from '../contexts/LanguageContext';
@@ -15,6 +25,14 @@ interface PWAInstallModalProps {
   onInstall: (platform?: 'android' | 'ios') => Promise<InstallResult>;
 }
 
+type ModalStatus =
+  | 'choose'
+  | 'installing'
+  | 'done'
+  | 'iframe-blocked'
+  | 'android-browser-menu'
+  | 'ios-safari-menu';
+
 export const PWAInstallModal: React.FC<PWAInstallModalProps> = ({
   isOpen,
   onClose,
@@ -28,7 +46,7 @@ export const PWAInstallModal: React.FC<PWAInstallModalProps> = ({
   const [selectedPlatform, setSelectedPlatform] = useState<'android' | 'ios'>(
     isIOS ? 'ios' : 'android'
   );
-  const [status, setStatus] = useState<'choose' | 'installing' | 'done'>('choose');
+  const [status, setStatus] = useState<ModalStatus>('choose');
 
   useEffect(() => {
     if (isOpen) {
@@ -43,10 +61,8 @@ export const PWAInstallModal: React.FC<PWAInstallModalProps> = ({
     setStatus('installing');
 
     try {
+      // Call immediately without any prior await so Chrome/Safari preserves the user tap gesture
       const result = await onInstall(selectedPlatform);
-
-      // Brief smooth installation sequence so the user sees immediate feedback before completion notice
-      await new Promise((resolve) => setTimeout(resolve, 900));
 
       if (result.success) {
         setStatus('done');
@@ -54,16 +70,26 @@ export const PWAInstallModal: React.FC<PWAInstallModalProps> = ({
           category: 'system',
           titleFr: 'Application Cercle Hub Installée',
           titleEn: 'Cercle Hub App Installed',
-          bodyFr: `L'application a été installée automatiquement sur votre appareil ${selectedPlatform === 'ios' ? 'iOS' : 'Android'}.`,
-          bodyEn: `The application has been automatically installed on your ${selectedPlatform === 'ios' ? 'iOS' : 'Android'} device.`,
+          bodyFr: `L'application a été installée sur votre appareil ${selectedPlatform === 'ios' ? 'iOS' : 'Android'}.`,
+          bodyEn: `The application has been installed on your ${selectedPlatform === 'ios' ? 'iOS' : 'Android'} device.`,
         });
+      } else if (result.mode === 'dismissed') {
+        setStatus('choose');
+      } else if (result.mode === 'iframe-blocked') {
+        setStatus('iframe-blocked');
+      } else if (result.mode === 'android-browser-menu') {
+        setStatus('android-browser-menu');
+      } else if (result.mode === 'ios-safari-menu') {
+        setStatus('ios-safari-menu');
       } else {
         setStatus('choose');
       }
     } catch {
-      setStatus('done');
+      setStatus('choose');
     }
   };
+
+  const currentUrl = typeof window !== 'undefined' ? window.location.href : '/';
 
   return (
     <div className="fixed inset-0 z-[220] flex items-center justify-center p-4 bg-black/80 backdrop-blur-md animate-in fade-in duration-200">
@@ -130,10 +156,93 @@ export const PWAInstallModal: React.FC<PWAInstallModalProps> = ({
                 </h3>
                 <p className="text-xs text-gray-400">
                   {selectedPlatform === 'android'
-                    ? t('Configuration automatique pour Android...', 'Configuring automatically for Android...')
-                    : t('Configuration automatique pour iPhone / iPad...', 'Configuring automatically for iPhone / iPad...')}
+                    ? t('Lancement de l’installation Android...', 'Launching Android installation...')
+                    : t('Lancement de l’installation iOS...', 'Launching iOS installation...')}
                 </p>
               </div>
+            </div>
+          ) : status === 'iframe-blocked' ? (
+            <div className="py-3 text-center space-y-4 animate-in fade-in duration-200">
+              <div className="w-14 h-14 rounded-full bg-[#F26522]/20 border border-[#F26522]/40 flex items-center justify-center mx-auto text-[#F26522]">
+                <ExternalLink size={26} />
+              </div>
+              <div className="space-y-1.5">
+                <h3 className="text-sm font-black uppercase text-white">
+                  {t('Ouvrir dans le navigateur', 'Open in Device Browser')}
+                </h3>
+                <p className="text-xs text-gray-300 leading-relaxed max-w-xs mx-auto">
+                  {t(
+                    "L'installation directe nécessite d'ouvrir l'application dans Chrome ou Safari.",
+                    'Direct installation requires opening the app directly in Chrome or Safari.'
+                  )}
+                </p>
+              </div>
+              <a
+                href={currentUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="w-full py-3.5 px-5 bg-gradient-to-r from-[#F26522] to-[#EE591D] text-white font-black rounded-2xl text-xs uppercase tracking-wider flex items-center justify-center gap-2 shadow-xl"
+              >
+                <ExternalLink size={16} />
+                <span>{t('Ouvrir et Installer', 'Open & Install')}</span>
+              </a>
+            </div>
+          ) : status === 'android-browser-menu' ? (
+            <div className="py-3 text-center space-y-4 animate-in fade-in duration-200">
+              <div className="w-14 h-14 rounded-full bg-[#0A7A94]/25 border border-[#0E98A8]/40 flex items-center justify-center mx-auto text-[#0E98A8]">
+                <MoreVertical size={28} />
+              </div>
+              <div className="space-y-1.5">
+                <h3 className="text-sm font-black uppercase text-white">
+                  {t('Confirmation Android requise', 'Android Browser Action')}
+                </h3>
+                <p className="text-xs text-gray-300 leading-relaxed max-w-xs mx-auto">
+                  {t(
+                    'Appuyez sur le bouton menu ⋮ de votre navigateur Chrome et sélectionnez « Installer l’application ».',
+                    'Tap your Chrome browser menu ⋮ and select "Install app" to create the home screen icon.'
+                  )}
+                </p>
+              </div>
+              <div className="flex gap-2.5">
+                <button
+                  type="button"
+                  onClick={handleAutomaticInstall}
+                  className="flex-1 py-3 bg-[#0A7A94] hover:bg-[#0E98A8] text-white font-bold rounded-2xl text-xs uppercase tracking-wider cursor-pointer"
+                >
+                  {t('Réessayer', 'Retry')}
+                </button>
+                <button
+                  type="button"
+                  onClick={onClose}
+                  className="flex-1 py-3 bg-white/10 hover:bg-white/20 text-white font-bold rounded-2xl text-xs uppercase tracking-wider cursor-pointer"
+                >
+                  {tr('pwa.close')}
+                </button>
+              </div>
+            </div>
+          ) : status === 'ios-safari-menu' ? (
+            <div className="py-3 text-center space-y-4 animate-in fade-in duration-200">
+              <div className="w-14 h-14 rounded-full bg-[#F26522]/20 border border-[#F26522]/40 flex items-center justify-center mx-auto text-[#F26522]">
+                <Share2 size={26} />
+              </div>
+              <div className="space-y-1.5">
+                <h3 className="text-sm font-black uppercase text-white">
+                  {t('Action Safari iPhone / iPad', 'iPhone / iPad Safari Action')}
+                </h3>
+                <p className="text-xs text-gray-300 leading-relaxed max-w-xs mx-auto">
+                  {t(
+                    'Dans Safari, appuyez sur Partager puis « Sur l’écran d’accueil » pour ajouter l’icône Cercle Hub.',
+                    'In Safari, tap Share then "Add to Home Screen" to add the Cercle Hub icon.'
+                  )}
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={onClose}
+                className="w-full py-3.5 bg-white/10 hover:bg-white/20 text-white font-bold rounded-2xl text-xs uppercase tracking-wider cursor-pointer"
+              >
+                OK
+              </button>
             </div>
           ) : (
             <>

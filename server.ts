@@ -343,10 +343,12 @@ async function startServer() {
     res.sendFile(path.join(publicDir, "og-square.png"));
   });
 
-  app.get("/manifest.webmanifest", (_req, res) => {
+  app.get(["/manifest.webmanifest", "/manifest.json"], (req, res) => {
+    const file = req.path === "/manifest.json" ? "manifest.json" : "manifest.webmanifest";
     res.setHeader("Content-Type", "application/manifest+json");
     res.setHeader("Access-Control-Allow-Origin", "*");
-    res.sendFile(path.join(publicDir, "manifest.webmanifest"));
+    res.setHeader("Cache-Control", "no-cache");
+    res.sendFile(path.join(publicDir, file));
   });
 
   app.get("/sw.js", (_req, res) => {

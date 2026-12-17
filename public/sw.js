@@ -1,17 +1,15 @@
 // Cercle Hub PWA Service Worker
-const CACHE_NAME = 'cerclehub-cache-v2';
+const CACHE_NAME = 'cerclehub-cache-v3';
 const PRECACHE_ASSETS = [
   '/',
   '/index.html',
   '/manifest.webmanifest',
-  '/favicon-32x32.png',
   '/pwa-192x192.png',
   '/pwa-512x512.png',
   '/pwa-maskable-512x512.png',
   '/apple-touch-icon.png',
   '/icon.svg',
-  '/logo.svg',
-  '/og-image.png'
+  '/logo.svg'
 ];
 
 // Install Event
@@ -88,7 +86,7 @@ self.addEventListener('notificationclick', (event) => {
   );
 });
 
-// Fetch Event - Network First with Stale Cache Fallback
+// Fetch Event - Network First for documents/scripts, Cache-First for static image assets
 self.addEventListener('fetch', (event) => {
   const request = event.request;
 
@@ -101,26 +99,43 @@ self.addEventListener('fetch', (event) => {
 
   if (request.mode === 'navigate') {
     event.respondWith(
-      fetch(request).catch(() => {
-        return caches.match('/index.html') || caches.match('/');
+      fetch(request)
+        .then((networkResponse) => {
+          if (networkResponse && networkResponse.ok) {
+            const copy = networkResponse.clone();
+            caches.open(CACHE_NAME).then((cache) => cache.put('/', copy));
+          }
+          return networkResponse;
+        })
+        .catch(async () => {
+          const cached = (await caches.match('/')) || (await caches.match('/index.html'));
+          return cached || new Response('Offline', { status: 503, statusText: 'Offline' });
+        })
+    );
+    return;
+  }
+
+  const isStaticMedia = /\.(png|jpg|jpeg|svg|webp|ico|woff2?)$/i.test(new URL(request.url).pathname);
+
+  if (isStaticMedia) {
+    event.respondWith(
+      caches.match(request).then((cachedResponse) => {
+        if (cachedResponse) return cachedResponse;
+        return fetch(request).then((networkResponse) => {
+          if (networkResponse && networkResponse.status === 200) {
+            const responseClone = networkResponse.clone();
+            caches.open(CACHE_NAME).then((cache) => {
+              cache.put(request, responseClone);
+            });
+          }
+          return networkResponse;
+        });
       })
     );
     return;
   }
 
   event.respondWith(
-    caches.match(request).then((cachedResponse) => {
-      const fetchPromise = fetch(request).then((networkResponse) => {
-        if (networkResponse && networkResponse.status === 200) {
-          const responseClone = networkResponse.clone();
-          caches.open(CACHE_NAME).then((cache) => {
-            cache.put(request, responseClone);
-          });
-        }
-        return networkResponse;
-      }).catch(() => cachedResponse);
-
-      return cachedResponse || fetchPromise;
-    })
+    fetch(request).catch(() => caches.match(request))
   );
 });
